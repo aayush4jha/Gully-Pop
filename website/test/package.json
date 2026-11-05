@@ -1,6 +1,6 @@
 {
   "private": true,
   "type": "commonjs",
-  "main": "api.test.js",
-  "description": "Lets `node --test test/` work on Node 21+, where the argument is treated as a module path rather than a directory to scan."
+  "main": "index.js",
+  "description": "Lets `node --test test/` run every test file: on Node 22+ the argument is resolved as a module path, so it loads index.js."
 }

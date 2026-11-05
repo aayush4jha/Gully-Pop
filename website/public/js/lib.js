@@ -101,8 +101,9 @@ export function ensureSprite() {
   g.MASCOT_IDS.forEach((m) => (defs += `<g id="mc-${m}">${g.mascot(m)}</g>`));
   defs += `<g id="ic-puff">${g.puffO(100, 100, 80)}</g>`;
   // gang box: five pouches fanned
-  const fan = [['classic', -18, 20, 70], ['peri', -9, 120, 40], ['cream', 9, 330, 40], ['mint', 18, 430, 70], ['cheese', 0, 225, 20]];
-  defs += `<g id="pk-gang">${fan.map(([k, r, x, y]) => `<g transform="translate(${x} ${y}) rotate(${r} 160 228) scale(.95)"><use href="#pk-${k}"/></g>`).join('')}</g>`;
+  // outer packs at the back, centre pack in front, so every flavour shows
+  const fan = [['classic', -16, 40, 120], ['mint', 16, 496, 120], ['peri', -8, 154, 80], ['cream', 8, 382, 80], ['cheese', 0, 268, 50]];
+  defs += `<g id="pk-gang">${fan.map(([k, r, x, y]) => `<g transform="translate(${x} ${y}) rotate(${r} 112 160) scale(.7)"><use href="#pk-${k}"/></g>`).join('')}</g>`;
   document.body.insertAdjacentHTML('afterbegin', g.defs() + `<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>${defs}</defs></svg>`);
 }
 export const use = (id, w, h, label, cls = '') =>
@@ -164,4 +165,6 @@ export function setMeta(title, desc) {
   if (desc) { const m = $('meta[name="description"]'); if (m) m.setAttribute('content', desc); }
 }
 export const INDIAN_STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry'];
+export const igHandle = () => (S.config && S.config.contact && S.config.contact.instagram) || '@gullypop.in';
+export const igLink = () => { const h = igHandle(); return `<a href="https://www.instagram.com/${encodeURIComponent(h.replace(/^@/, ''))}/" target="_blank" rel="noopener">${esc(h)}</a>`; };
 export const validPin = (p) => /^[1-9][0-9]{5}$/.test(p) && !((S.config && S.config.blockedPincodePrefixes) || []).some((x) => p.startsWith(x));

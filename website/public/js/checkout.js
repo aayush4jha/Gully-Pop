@@ -206,6 +206,7 @@ export async function checkout(el) {
       customer: { name: val('customer-name'), phone: PHONE(val('customer-phone')), email: val('customer-email') },
       address: { line1: val('address-line1'), line2: val('address-line2'), landmark: val('address-landmark'), city: val('address-city'), state: val('address-state'), pincode: val('address-pincode') },
       notes: val('notes'),
+      expectedTotal: quote ? quote.total : undefined,
     };
     try {
       const r = await api('/api/orders', { body });
@@ -216,7 +217,11 @@ export async function checkout(el) {
       nav.go(`/order/${encodeURIComponent(r.orderId)}?k=${encodeURIComponent(r.accessKey)}`);
     } catch (x) {
       const fields = x.data && x.data.fields;
-      if (fields) {
+      if (x.status === 409 && x.data && x.data.error === 'price_changed') {
+        if (x.data.quote) { quote = x.data.quote; paintTotals(); } else refresh();
+        fe.innerHTML = '<p class="formerr">Prices or offers changed while you were checking out. Please look at the new total and place the order again.</p>';
+        fe.scrollIntoView({ block: 'center' });
+      } else if (fields) {
         const unknown = [];
         Object.entries(fields).forEach(([k, v]) => { const id = k.replace('.', '-'); if ($('#' + id, el)) setErr(id, v); else unknown.push(v); });
         if (unknown.length) fe.innerHTML = `<p class="formerr">${unknown.map(esc).join('<br>')}</p>`;

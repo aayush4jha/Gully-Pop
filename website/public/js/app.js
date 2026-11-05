@@ -1,5 +1,5 @@
 /* GULLY POP storefront: boot, router, header/footer, cart drawer. */
-import { $, $$, esc, inr, S, cart, lineKey, describeLine, ensureSprite, loadStore, toast, nav, runLeave, stepper, closeModal } from './lib.js';
+import { $, $$, esc, inr, S, cart, lineKey, describeLine, ensureSprite, loadStore, toast, nav, runLeave, stepper, closeModal, igLink } from './lib.js';
 import * as P from './pages.js';
 import * as CO from './checkout.js';
 
@@ -61,13 +61,13 @@ window.addEventListener('popstate', () => render('pop'));
 function chrome() {
   const C = S.config, G = window.GP;
   $('#brandLogo').innerHTML = G.logoSVG('compact', { label: 'GULLY POP' });
-  const bits = [`FREE SHIPPING OVER ${inr(C.freeShippingThreshold)}`, 'POP KARO!', 'MAKHANA FROM DARBHANGA, BIHAR', C.cod && C.cod.enabled ? 'CASH ON DELIVERY AVAILABLE' : 'UPI · CARDS · NETBANKING', '5 FLAVOURS · 5 CHARACTERS', 'PHOOL ATTITUDE'];
+  const bits = [`FREE SHIPPING OVER ${inr(C.freeShippingThreshold)}`, 'POP KARO!', 'PHOOL MAKHANA, FULL ATTITUDE', C.cod && C.cod.enabled ? 'CASH ON DELIVERY AVAILABLE' : 'UPI · CARDS · NETBANKING', '5 FLAVOURS · 5 CHARACTERS', 'PHOOL ATTITUDE'];
   const run = bits.map((b) => `<span>${esc(b)}</span><span aria-hidden="true">✦</span>`).join('');
   $('#announce').innerHTML = `${C.demo ? '<div class="demo-flag">PREVIEW STORE · SAMPLE PRICES · NO REAL ORDERS OR PAYMENTS</div>' : ''}<div class="marq" aria-label="${esc(bits.join(' · '))}"><span class="sr">${esc(bits.join(' · '))}</span>${run}${run.replace(/<span>/g, '<span aria-hidden="true">')}</div>`;
   const ct = C.contact || {}, lg = C.legal || {};
   $('#footer').innerHTML = `<div class="wrap">
     <div class="ftr-top">
-      <div class="ftr-brand"><div class="logo">${G.logoSVG('primary', { label: 'GULLY POP' })}</div><p>Roasted makhana from Darbhanga, Bihar, with <b>phool attitude</b>.</p><p class="pix" style="color:var(--green)">${esc(ct.instagram || '@gullypop')}</p></div>
+      <div class="ftr-brand"><div class="logo">${G.logoSVG('primary', { label: 'GULLY POP' })}</div><p>Roasted makhana with <b>phool attitude</b>.</p><p class="pix" style="color:var(--green)">${igLink()}</p></div>
       <div><h3>SHOP</h3><ul><li><a href="/shop">All products</a></li><li><a href="/shop/flavours">Flavours</a></li><li><a href="/product/raw-makhana">Raw makhana</a></li><li><a href="/product/gully-gang-box">Gully Gang Box</a></li><li><a href="/build-your-box">Build a box</a></li><li><a href="/quiz">Flavour quiz</a></li></ul></div>
       <div><h3>HELP</h3><ul><li><a href="/track">Track your order</a></li><li><a href="/policies/shipping">Shipping</a></li><li><a href="/policies/returns">Returns &amp; refunds</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact us</a></li></ul></div>
       <div><h3>GULLY POP</h3><ul><li><a href="/our-story">Our story</a></li><li><a href="/contact?topic=wholesale">Wholesale &amp; gifting</a></li><li><a href="/policies/privacy">Privacy policy</a></li><li><a href="/policies/terms">Terms of use</a></li></ul>

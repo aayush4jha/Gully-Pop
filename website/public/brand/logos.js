@@ -72,7 +72,7 @@
   }
   function badge(o = {}) {
     let s = `<circle cx="120" cy="120" r="117" fill="${INK}"/><circle cx="120" cy="120" r="110" fill="none" stroke="${o.ringC || C.yellow}" stroke-width="2.5" stroke-dasharray="3 5"/>`;
-    s += GP.ring(120, 120, 94, 'GULLY POP • PHOOL ATTITUDE • DARBHANGA • ', { s: 15.5, c: C.cream, ls: 2.4 });
+    s += GP.ring(120, 120, 94, 'GULLY POP • PHOOL ATTITUDE • POP KARO • ', { s: 15.5, c: C.cream, ls: 2.4 });
     s += GP.mascotBadge(o.who || 'makku', 120, 122, 74, { bg: o.bg || C.yellow, dy: 132, pattern: 'gp-ht-ink', sw: 5, expr: o.expr });
     return s;
   }

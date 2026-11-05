@@ -1,9 +1,13 @@
 # secrets
 .env
 
-# customer data written by the server
+# customer data and database files written by the server
+data/gullypop.db
+data/gullypop.db-*
+data/backups/
 data/orders/
 data/*.jsonl
+data/*.migrated
 *.tmp
 
 node_modules/

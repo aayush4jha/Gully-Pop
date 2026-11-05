@@ -1,5 +1,5 @@
 /* GULLY POP storefront pages (everything except cart/checkout/order/track). */
-import { $, $$, esc, inr, S, api, cart, toast, nav, onLeave, setMeta, stepper, packArt, mascotArt, use, flavourOf, colourOf, fromPrice, perPack, validPin } from './lib.js';
+import { $, $$, esc, inr, S, api, cart, toast, nav, onLeave, setMeta, stepper, packArt, mascotArt, use, flavourOf, colourOf, fromPrice, perPack, validPin, igLink } from './lib.js';
 
 const G = () => window.GP;
 const INK = '#15111A';
@@ -44,7 +44,6 @@ function faqItems() {
   const C = S.config;
   return [
     ['What is makhana?', 'Makhana (also called fox nut or phool makhana) is the popped seed of the prickly water lily, <i>Euryale ferox</i>, which grows in ponds. When the seeds are roasted they puff up into light, crunchy pops.'],
-    ['Where does your makhana come from?', 'Darbhanga, in the Mithila region of north Bihar. It is where GULLY POP started and where the ponds are.'],
     ['How long does delivery take?', `We dispatch in ${esc(C.dispatchDays)} and most orders arrive in ${esc(C.deliveryDays)} after dispatch, depending on your pincode. You can follow your order on the <a href="/track">tracking page</a>.`],
     ['Is shipping free?', `Yes, on orders over ${inr(C.freeShippingThreshold)} (after discounts). Below that, shipping is ${inr(C.shippingFee)}.`],
     ['Do you offer cash on delivery?', C.cod && C.cod.enabled ? `Yes, on orders up to ${inr(C.cod.maxOrderTotal)}, with a COD fee of ${inr(C.cod.fee)}. Paying online by UPI or card skips the fee.` : 'Not right now. You can pay by UPI, card or netbanking.'],
@@ -63,7 +62,8 @@ function heroArt() {
   const g = G();
   let s = g.burst(380, 300, 270, 18, '#fff', { sc: INK, sw: 5, inner: 0.82, seed: 3 });
   s += `<circle cx="380" cy="300" r="170" fill="url(#gp-ht-yellow)" opacity=".9"/>`;
-  [['classic', -20, 30, 120], ['peri', -10, 150, 70], ['cream', 10, 380, 70], ['mint', 20, 500, 120], ['cheese', 0, 265, 34]].forEach(([k, r, x, y]) => (s += `<g transform="translate(${x} ${y}) rotate(${r} 125 178) scale(.78)"><use href="#pk-${k}"/></g>`));
+  // outer packs at the back, centre pack in front, so every flavour shows
+  [['classic', -16, 40, 140], ['mint', 16, 502, 140], ['peri', -8, 155, 95], ['cream', 8, 387, 95], ['cheese', 0, 271, 60]].forEach(([k, r, x, y]) => (s += `<g transform="translate(${x} ${y}) rotate(${r} 109 155) scale(.68)"><use href="#pk-${k}"/></g>`));
   s += g.put(g.mascot('makku', { expr: 'hype' }), 286, 318, 0.9);
   s += g.puff(70, 70, 26, { outline: 3, roast: true, seed: 3 }) + g.puff(700, 90, 30, { outline: 3, roast: true, dust: '#C7231A', seed: 5 }) + g.puff(720, 470, 22, { outline: 3, roast: true, dust: '#FF9A12', seed: 7 }) + g.puff(40, 470, 20, { outline: 3, roast: true, seed: 9 });
   s += g.sparkle(640, 30, 18, '#FF3E8F', { sc: INK, sw: 3 }) + g.sparkle(120, 210, 12, '#FF5A1F', { sc: INK, sw: 3 }) + g.icon('star', 660, 240, 4, { '#': '#4A1FB8' });
@@ -86,22 +86,22 @@ function originArt() {
   s += g.mithilaFish(70, 380, 0.9, -8) + g.mithilaFish(330, 395, 0.7, 190);
   s += g.puff(140, 280, 18, { outline: 2.4, patch: '#7A5230', seed: 41 }) + g.puff(176, 296, 14, { outline: 2.4, patch: '#7A5230', seed: 43 });
   s += `<circle cx="460" cy="90" r="42" fill="#FFB619" stroke="${F}" stroke-width="3"/><circle cx="460" cy="90" r="54" fill="none" stroke="${F}" stroke-width="1.5" stroke-dasharray="4 5"/>`;
-  s += g.t('दरभंगा · बिहार', 40, 70, { f: 'desi', s: 34, c: F });
-  return g.svg(560, 420, s, { label: 'Mithila-style illustration of makhana ponds with lily pads, lotus and fish' });
+  s += g.t('फूल मखाना', 40, 70, { f: 'desi', s: 34, c: F });
+  return g.svg(560, 420, s, { label: 'Folk-art illustration of makhana ponds with lily pads, lotus and fish' });
 }
 export async function home(el) {
-  setMeta(null, 'GULLY POP: roasted makhana from Darbhanga, Bihar, in five loud flavours. Shop online.');
+  setMeta(null, 'GULLY POP: roasted makhana in five loud flavours. Shop online.');
   const flav = S.products.filter((p) => p.type === 'flavoured');
   const raw = S.byId.raw, box = S.byId['gang-box'], bb = S.buildBox, g = G();
   const quizScreen = g.svg(520, 300, `<rect width="520" height="300" fill="#0f0b16"/>${g.pix('PLAYER SELECT', 260, 24, 3, '#37F483', { a: 'middle' })}${g.MASCOT_IDS.map((id, i) => g.mascotBadge(id, 70 + i * 95, 140, 42, { bg: g.flavour(g.M[id].flavour).bg, dy: 128, sw: 4 })).join('')}${g.pix('PRESS START', 260, 230, 3.4, '#FFE81A', { a: 'middle' })}<rect x="160" y="270" width="200" height="8" fill="#37F483"/>`, { label: 'Pixel player-select screen with the five characters' });
   el.innerHTML = `
   <section class="hero"><div class="hero-in">
     <div class="hero-copy">
-      <span class="chip">NEW DROP · ${flav.length} FLAVOURS · FROM DARBHANGA</span>
+      <span class="chip">NEW DROP · ${flav.length} FLAVOURS · PHOOL MAKHANA</span>
       <h1 class="mega">Phool <span>attitude.</span></h1>
-      <p class="lede">Bihar's legendary makhana, roasted, seasoned and turned up loud. Five flavours, five characters, zero boring bites.</p>
+      <p class="lede">Legendary phool makhana, roasted, seasoned and turned up loud. Five flavours, five characters, zero boring bites.</p>
       <div class="hero-cta"><a class="btn btn-ink" href="/shop">Shop the drop</a><a class="btn" href="/quiz">Which flavour are you?</a></div>
-      <div class="trust"><span class="chip">Makhana from Darbhanga</span><span class="chip">Free shipping over ${inr(S.config.freeShippingThreshold)}</span><span class="chip">UPI · Cards${S.config.cod.enabled ? ' · COD' : ''}</span></div>
+      <div class="trust"><span class="chip">Real phool makhana</span><span class="chip">Free shipping over ${inr(S.config.freeShippingThreshold)}</span><span class="chip">UPI · Cards${S.config.cod.enabled ? ' · COD' : ''}</span></div>
     </div>
     <div class="hero-art">${heroArt()}</div>
   </div></section>
@@ -123,18 +123,18 @@ export async function home(el) {
     <div class="screen">${quizScreen}</div>
   </div></section>
   <section class="origin band sec"><div class="wrap split">
-    <div class="mithila">${originArt()}</div>
-    <div style="display:grid;gap:18px;justify-items:start"><span class="pix">OUR ORIGIN</span><h2 class="h2">Born in Darbhanga. Made to pop.</h2><p class="lede">Makhana grows in the shallow ponds of Mithila, north Bihar. For generations it has lived in puja thalis and nani's steel dabba. We took the same seed and gave it a mic.</p><a class="btn" href="/our-story">Read our story</a></div>
+    <div class="folkframe">${originArt()}</div>
+    <div style="display:grid;gap:18px;justify-items:start"><span class="pix">OUR ORIGIN</span><h2 class="h2">Born in a pond. Made to pop.</h2><p class="lede">Makhana grows in shallow freshwater ponds. For generations it has lived in puja thalis and nani's steel dabba. We took the same seed and gave it a mic.</p><a class="btn" href="/our-story">Read our story</a></div>
   </div></section>
   <section class="sec wrap"><div class="perks">
-    ${[['lotus', 'From Darbhanga', 'Our makhana comes from the ponds of Mithila, north Bihar.'], ['star', 'Five loud flavours', 'Classic to cheese, peri peri to pudina. Something for every mood.'], ['bag', 'Zip-lock pouch', 'Resealable, so the last handful crunches like the first.'], ['coin', 'Pay your way', `UPI, cards and netbanking${S.config.cod.enabled ? ', or cash on delivery' : ''}.`]].map(([ic, t, d], i) => `<div class="perk"><div class="ico">${g.svg(90, 90, g.icon(ic, 4, 4, 9, { '#': ['#FF3E8F', '#FFE81A', '#4A1FB8', '#FFB619'][i], o: INK, w: '#fff', a: '#FF5A1F', sh: INK }))}</div><h3 class="h3">${t}</h3><p class="muted">${d}</p></div>`).join('')}
+    ${[['lotus', 'Real phool makhana', 'Makhana, aka fox nuts, roasted till it crunches.'], ['star', 'Five loud flavours', 'Classic to cheese, peri peri to pudina. Something for every mood.'], ['bag', 'Zip-lock pouch', 'Resealable, so the last handful crunches like the first.'], ['coin', 'Pay your way', `UPI, cards and netbanking${S.config.cod.enabled ? ', or cash on delivery' : ''}.`]].map(([ic, t, d], i) => `<div class="perk"><div class="ico">${g.svg(90, 90, g.icon(ic, 4, 4, 9, { '#': ['#FF3E8F', '#FFE81A', '#4A1FB8', '#FFB619'][i], o: INK, w: '#fff', a: '#FF5A1F', sh: INK }))}</div><h3 class="h3">${t}</h3><p class="muted">${d}</p></div>`).join('')}
   </div></section>
   ${raw ? `<section class="rawband band sec"><div class="wrap split">
-    <div style="display:grid;gap:18px;justify-items:start"><span class="pix" style="color:var(--lime)">No.00 · THE SOURCE</span><h2 class="h2">Raw Makhana. Straight from the source.</h2><p class="lede">Plain, unseasoned makhana from Darbhanga for your own recipes: ghee-roasted with masala, in kheer, in curries, or straight from the bag.</p><div class="hero-cta"><a class="btn btn-y" href="/product/${raw.slug}">Shop raw · from ${inr(fromPrice(raw))}</a></div></div>
+    <div style="display:grid;gap:18px;justify-items:start"><span class="pix" style="color:var(--lime)">No.00 · THE SOURCE</span><h2 class="h2">Raw Makhana. Straight from the source.</h2><p class="lede">Plain, unseasoned makhana for your own recipes: ghee-roasted with masala, in kheer, in curries, or straight from the bag.</p><div class="hero-cta"><a class="btn btn-y" href="/product/${raw.slug}">Shop raw · from ${inr(fromPrice(raw))}</a></div></div>
     <div style="max-width:340px;justify-self:center;width:100%">${packArt(raw)}</div>
   </div></section>` : ''}
   <section class="social band sec"><div class="wrap">
-    <div class="sec-head"><div><span class="pix">SHOW US YOUR STASH</span><h2 class="h2">#PopKaro</h2></div><p class="lede" style="max-width:44ch">Tag <b>${esc(S.config.contact.instagram || '@gullypop')}</b> with your GULLY POP moment and we might repost it here. Yes, the messy desk counts.</p></div>
+    <div class="sec-head"><div><span class="pix">SHOW US YOUR STASH</span><h2 class="h2">#PopKaro</h2></div><p class="lede" style="max-width:44ch">Tag <b>${igLink()}</b> with your GULLY POP moment and we might repost it here. Yes, the messy desk counts.</p></div>
     <div class="stickerwall">${g.MASCOT_IDS.concat(['raw']).map((id, i) => `<div class="sw-tile" style="--r:${[-4, 3, -2, 5, -3, 2][i]}deg">${id === 'raw' ? `<div style="display:grid;gap:6px;justify-items:center">${g.svg(100, 100, g.icon('play', 22, 18, 9, { '#': '#FF3E8F' }))}<span>YOUR POST HERE</span></div>` : `<div style="display:grid;gap:6px;justify-items:center;width:100%">${g.svg(200, 200, g.mascotBadge(id, 100, 100, 92, { bg: g.flavour(g.M[id].flavour).bg, dy: 126, expr: Object.keys(g.M[id].exprs)[1] }))}<span>@YOU</span></div>`}</div>`).join('')}</div>
   </div></section>
   <section class="sec wrap"><div class="split" style="align-items:start">
@@ -200,7 +200,7 @@ function galleryViews(p) {
     ['Front', 'view', packArt(p)],
     ['Back', 'view', g.svg(320, 456, g.rawBack(), { label: 'Raw makhana back of pack' })],
     ['Side', 'view side', g.svg(100, 456, g.rawSide(), { label: 'Raw makhana side of pack' })],
-    ['Origin', 'view wide', originArt()],
+    ['The pond', 'view wide', originArt()],
   ];
   return [
     ['The box', 'view wide', use('pk-gang', 760, 560, 'All five flavour packs')],
@@ -417,11 +417,11 @@ export async function quiz(el) {
 /* ---------- STORY ---------- */
 export async function story(el) {
   const g = G();
-  setMeta('Our story', 'GULLY POP was born in Darbhanga, Bihar: legendary makhana with a new street-culture attitude.');
-  el.innerHTML = `<section class="pagehead origin" style="--c:#F5EDDC"><div class="wrap"><span class="pix">OUR STORY</span><h1 class="mega">Born in Darbhanga. Made to pop.</h1></div></section>
+  setMeta('Our story', 'GULLY POP: legendary phool makhana with a new street-culture attitude.');
+  el.innerHTML = `<section class="pagehead origin" style="--c:#F5EDDC"><div class="wrap"><span class="pix">OUR STORY</span><h1 class="mega">Born in a pond. Made to pop.</h1></div></section>
   <section class="sec wrap"><div class="split">
-    <div class="prose"><h2>The pond</h2><p>Makhana grows in the shallow ponds of Mithila, north Bihar. The seeds are gathered from the pond bed, dried, and popped into the light, crunchy puffs you know. Darbhanga sits right in the middle of it.</p><p>For generations makhana has been the quiet one: puja thalis, fasting plates, nani's steel dabba. Loved, but never loud.</p></div>
-    <div class="mithila origin" style="background:#F5EDDC;color:#21503A">${originArt()}</div>
+    <div class="prose"><h2>The pond</h2><p>Makhana grows in shallow freshwater ponds. The seeds are gathered from the pond bed, dried, and popped into the light, crunchy puffs you know.</p><p>For generations makhana has been the quiet one: puja thalis, fasting plates, nani's steel dabba. Loved, but never loud.</p></div>
+    <div class="folkframe origin" style="background:#F5EDDC;color:#21503A">${originArt()}</div>
   </div></section>
   <section class="boxband band sec"><div class="wrap split">
     <div class="prose" style="color:var(--cream)"><h2 style="color:var(--yellow)">The glow-up</h2><p>Meanwhile the snack aisle got loud. So we took the same humble seed and gave it a mic: street-culture swagger, internet humour, a gang of characters and five flavours with attitude.</p><p class="h3" style="color:var(--yellow)">Same seed. Completely new energy.</p></div>
@@ -454,7 +454,7 @@ export async function contact(el, m, q) {
       <p class="err" id="cErr" role="alert" style="color:var(--bad)"></p>
       <button class="btn btn-ink" type="submit">Send message</button>
     </form>
-    <div class="prose"><h2>Reach us</h2><p><b>Email:</b> ${esc(ct.email)}<br><b>Phone:</b> ${esc(ct.phone)}<br><b>Instagram:</b> ${esc(ct.instagram)}</p><p>${esc(ct.address)}</p><h2>Wholesale &amp; gifting</h2><p>Stocking GULLY POP in your store, café or campus, or sending boxes to your team? Pick “Wholesale” in the form and tell us quantities, city and dates.</p></div>
+    <div class="prose"><h2>Reach us</h2><p><b>Email:</b> ${esc(ct.email)}<br><b>Phone:</b> ${esc(ct.phone)}<br><b>Instagram:</b> ${igLink()}</p><p>${esc(ct.address)}</p><h2>Wholesale &amp; gifting</h2><p>Stocking GULLY POP in your store, café or campus, or sending boxes to your team? Pick “Wholesale” in the form and tell us quantities, city and dates.</p></div>
   </div></section>`;
   $('#cForm', el).addEventListener('submit', async (e) => {
     e.preventDefault();

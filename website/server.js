@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * GULLY POP store server. Zero dependencies: Node built-ins + global fetch.
- *   node server.js            (PORT env, default 3000)
- * See README.md for configuration.
+ * GULLY POP store server. Zero npm dependencies: Node built-ins only (node:sqlite for storage).
+ *   npm start            production-style start (node --disable-warning=ExperimentalWarning server.js)
+ *   npm run dev          restart on file changes
+ * See README.md for setup, configuration and operations.
  */
 const http = require('http');
 const fs = require('fs');
@@ -13,14 +14,16 @@ const { URL } = require('url');
 
 const pricing = require('./lib/pricing');
 const validate = require('./lib/validate');
-const { createStore, ORDER_ID_RE, newAccessKey, istDayKey, istDate } = require('./lib/store');
-
-const BODY_LIMIT = 32 * 1024;
-const BODY_HARD_CAP = 1024 * 1024;
-const ORDER_STATUSES = [
-  'pending_payment', 'payment_failed', 'confirmed', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded',
-];
-const NOT_COUNTED_AS_REVENUE = ['cancelled', 'refunded'];
+const { loadEnvFile, ensureDataKey, isProduction, intEnv } = require('./lib/env');
+const { openStore } = require('./lib/bootstrap');
+const { createBackupScheduler } = require('./lib/backup');
+const { ORDER_ID_RE, newOrderId, newAccessKey } = require('./lib/ids');
+const { ORDER_STATUSES, publicTimeline, markPaid, ordersCsv } = require('./lib/orders');
+const { createAdminApi } = require('./lib/admin-api');
+const authLib = require('./lib/auth');
+const {
+  HttpError, sendJson, sendText, validationError, readBody, isJsonContentType, parseJson, parseCookies, serializeCookie, csvCell,
+} = require('./lib/http');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -48,7 +51,8 @@ const MIME = {
   '.webm': 'video/webm',
 };
 
-const CSP = [
+/* Storefront: Razorpay Checkout + Google Fonts. The SVG artwork uses inline style attributes. */
+const STORE_CSP = [
   "default-src 'self'",
   "script-src 'self' https://checkout.razorpay.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
@@ -62,256 +66,49 @@ const CSP = [
   "frame-ancestors 'self'",
 ].join('; ');
 
+/* Admin and API: nothing third-party except fonts, never framed. */
+const ADMIN_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
 const PERMISSIONS_POLICY =
   'camera=(), microphone=(), geolocation=(), usb=(), payment=(self "https://checkout.razorpay.com" "https://api.razorpay.com")';
 
-class HttpError extends Error {
-  constructor(status, code, message, extra, headers) {
-    super(message);
-    this.status = status;
-    this.code = code;
-    this.extra = extra || null;
-    this.headers = headers || null;
-  }
-}
+const IDLE_MS = 2 * 60 * 60 * 1000;
+const ABSOLUTE_MS = 12 * 60 * 60 * 1000;
+const SETUP_CODE_MS = 60 * 60 * 1000;
+const COOKIE_PLAIN = 'gp_session';
+const COOKIE_SECURE = '__Host-gp_session';
 
 const isObj = validate.isObj;
-const nowIso = () => new Date().toISOString();
 
 function str(v, fallback) {
   return typeof v === 'string' && v.trim() ? v : fallback;
-}
-
-/* ---------------- .env loader (tiny; never overrides real env vars) ---------------- */
-
-function loadEnvFile(file, target = process.env) {
-  let text;
-  try {
-    text = fs.readFileSync(file, 'utf8');
-  } catch {
-    return false;
-  }
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith('#')) continue;
-    const m = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(line);
-    if (!m) continue;
-    const key = m[1];
-    let value = m[2];
-    const q = value[0];
-    if ((q === '"' || q === "'") && value.length >= 2 && value.endsWith(q)) {
-      value = value.slice(1, -1);
-      if (q === '"') value = value.replace(/\\n/g, '\n').replace(/\\"/g, '"');
-    } else {
-      const hash = value.search(/\s#/);
-      if (hash >= 0) value = value.slice(0, hash);
-      value = value.trim();
-    }
-    if (target[key] === undefined) target[key] = value;
-  }
-  return true;
-}
-
-/* ---------------- products.json / config.json, reloaded when the file changes ---------------- */
-
-function stripPrivate(v) {
-  if (Array.isArray(v)) return v.map(stripPrivate);
-  if (isObj(v)) {
-    const out = {};
-    for (const [k, val] of Object.entries(v)) if (!k.startsWith('_')) out[k] = stripPrivate(val);
-    return out;
-  }
-  return v;
-}
-
-function deepFreeze(v) {
-  if (v && typeof v === 'object') {
-    Object.freeze(v);
-    for (const val of Object.values(v)) deepFreeze(val);
-  }
-  return v;
-}
-
-function createCatalog(dir, warn) {
-  const cache = new Map();
-  function load(name) {
-    const file = path.join(dir, name);
-    let st;
-    try {
-      st = fs.statSync(file);
-    } catch {
-      const c = cache.get(name);
-      if (c) return c.data;
-      throw new HttpError(500, 'store_unavailable', 'The store is being set up. Please try again shortly.');
-    }
-    const c = cache.get(name);
-    if (c && c.mtimeMs === st.mtimeMs && c.size === st.size) return c.data;
-    try {
-      const data = deepFreeze(stripPrivate(JSON.parse(fs.readFileSync(file, 'utf8'))));
-      cache.set(name, { mtimeMs: st.mtimeMs, size: st.size, data, badMtime: null });
-      if (c) warn(`[catalog] reloaded ${name}`);
-      return data;
-    } catch (err) {
-      if (c) {
-        if (c.badMtime !== st.mtimeMs) warn(`[catalog] ${name} has an error (${err.message}); still using the previous version`);
-        c.badMtime = st.mtimeMs;
-        return c.data;
-      }
-      warn(`[catalog] could not load ${name}: ${err.message}`);
-      throw new HttpError(500, 'store_unavailable', 'The store is being set up. Please try again shortly.');
-    }
-  }
-  return {
-    products: () => load('products.json'),
-    config: () => load('config.json'),
-  };
-}
-
-/* ---------------- small helpers ---------------- */
-
-function sha256(s) {
-  return crypto.createHash('sha256').update(String(s)).digest();
-}
-
-/** Constant-time comparison of two strings of any length. */
-function safeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') return false;
-  return crypto.timingSafeEqual(sha256(a), sha256(b)) && a.length === b.length;
 }
 
 function hmacHex(secret, data) {
   return crypto.createHmac('sha256', secret).update(data).digest('hex');
 }
 
-function fmtIst(iso) {
-  if (!iso) return '';
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return '';
-  return istDate(new Date(t)).toISOString().slice(0, 16).replace('T', ' ');
-}
-
-function publicTimeline(timeline) {
-  return (Array.isArray(timeline) ? timeline : [])
-    .filter((e) => e && !e.internal)
-    .map((e) => ({ status: e.status, at: e.at, note: e.note || '' }));
-}
-
-function csvCell(v) {
-  if (v === null || v === undefined) return '';
-  let s = String(v);
-  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
-  if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
-  return s;
-}
-
-const CSV_COLUMNS = [
-  ['Order ID', (o) => o.id],
-  ['Created (IST)', (o) => fmtIst(o.createdAt)],
-  ['Status', (o) => o.status],
-  ['Payment method', (o) => o.paymentMethod],
-  ['Payment provider', (o) => o.payment && o.payment.provider],
-  ['Payment status', (o) => o.payment && o.payment.status],
-  ['Paid at (IST)', (o) => fmtIst(o.payment && o.payment.paidAt)],
-  ['Razorpay order ID', (o) => o.payment && o.payment.razorpayOrderId],
-  ['Razorpay payment ID', (o) => o.payment && o.payment.razorpayPaymentId],
-  ['Customer name', (o) => o.customer && o.customer.name],
-  ['Phone', (o) => o.customer && o.customer.phone],
-  ['Email', (o) => o.customer && o.customer.email],
-  ['Address line 1', (o) => o.address && o.address.line1],
-  ['Address line 2', (o) => o.address && o.address.line2],
-  ['Landmark', (o) => o.address && o.address.landmark],
-  ['City', (o) => o.address && o.address.city],
-  ['State', (o) => o.address && o.address.state],
-  ['Pincode', (o) => o.address && o.address.pincode],
-  ['Items', (o) => (o.lines || []).map((l) => `${l.qty} x ${l.name} (${l.label})`).join('; ')],
-  ['Packs', (o) => (o.lines || []).reduce((n, l) => n + (l.packs || 0), 0)],
-  ['Subtotal', (o) => o.totals && o.totals.subtotal],
-  ['Coupon', (o) => o.coupon && o.coupon.code],
-  ['Discount', (o) => o.totals && o.totals.discount],
-  ['Shipping', (o) => o.totals && o.totals.shipping],
-  ['COD fee', (o) => o.totals && o.totals.codFee],
-  ['Total', (o) => o.totals && o.totals.total],
-  ['Courier', (o) => o.courier],
-  ['Tracking ID', (o) => o.trackingId],
-  ['Customer notes', (o) => o.notes],
-];
-
-function ordersCsv(orders) {
-  const rows = [CSV_COLUMNS.map(([h]) => csvCell(h)).join(',')];
-  for (const o of orders) rows.push(CSV_COLUMNS.map(([, get]) => csvCell(get(o))).join(','));
-  return '﻿' + rows.join('\r\n') + '\r\n';
-}
-
-function filterOrders(orders, params) {
-  const status = params.get('status') || '';
-  const q = (params.get('q') || '').trim().toLowerCase();
-  const digits = q.replace(/\D/g, '');
-  return orders.filter((o) => {
-    if (status && o.status !== status) return false;
-    if (!q) return true;
-    const c = o.customer || {};
-    return (
-      String(o.id).toLowerCase().includes(q) ||
-      String(c.name || '').toLowerCase().includes(q) ||
-      String(c.email || '').toLowerCase().includes(q) ||
-      (digits.length >= 3 && String(c.phone || '').includes(digits))
-    );
-  });
-}
-
-function isRevenue(o) {
-  return Boolean(o.payment && o.payment.paidAt) && !NOT_COUNTED_AS_REVENUE.includes(o.status);
-}
-
-const DEFAULT_STATUS_NOTES = {
-  pending_payment: 'Waiting for payment',
-  payment_failed: 'Payment failed',
-  confirmed: 'Order confirmed',
-  paid: 'Payment received',
-  packed: 'Packed and ready to ship',
-  shipped: 'Shipped',
-  delivered: 'Delivered',
-  cancelled: 'Order cancelled',
-  refunded: 'Refund issued',
-};
-
-function trackingNote(o) {
-  const bits = [o.courier, o.trackingId ? `tracking ID ${o.trackingId}` : ''].filter(Boolean);
-  return bits.length ? `Shipping details: ${bits.join(', ')}` : 'Shipping details updated';
-}
-
-/** Marks an order paid (idempotent). Returns false when nothing changed. */
-function markPaid(o, { provider, razorpayPaymentId, via, note }) {
-  const at = nowIso();
-  o.payment = isObj(o.payment) ? o.payment : {};
-  o.timeline = Array.isArray(o.timeline) ? o.timeline : [];
-  if (o.payment.paidAt) {
-    if (razorpayPaymentId && !o.payment.razorpayPaymentId) {
-      o.payment.razorpayPaymentId = razorpayPaymentId;
-      o.updatedAt = at;
-      return true;
-    }
-    return false;
-  }
-  o.payment.provider = provider;
-  o.payment.status = 'paid';
-  o.payment.paidAt = at;
-  o.payment.via = via;
-  if (razorpayPaymentId) o.payment.razorpayPaymentId = razorpayPaymentId;
-  delete o.payment.error;
-  o.updatedAt = at;
-  if (o.status === 'pending_payment' || o.status === 'payment_failed') {
-    o.status = 'paid';
-    o.timeline.push({ status: 'paid', at, note: note || 'Payment received' });
-  } else {
-    o.timeline.push({
-      status: o.status,
-      at,
-      note: `Payment received while the order was ${o.status}. Check whether a refund is needed.`,
-      internal: true,
-    });
-  }
-  return true;
+function defaultSetupPrinter(code, expiresAt) {
+  const bar = '='.repeat(72);
+  console.log(
+    `\n${bar}\n  FIRST-RUN SETUP: no admin account exists yet.\n\n` +
+      `  1. Open /admin on this site (for example http://localhost:3000/admin)\n` +
+      `  2. Enter this one-time setup code:   ${authLib.formatSetupCode(code)}\n` +
+      `  3. Create the owner account (name, email, password)\n\n` +
+      `  The code works once and expires at ${new Date(expiresAt).toISOString()} (60 minutes).\n` +
+      `  Restart the server for a new code, or run: npm run admin:create\n${bar}\n`,
+  );
 }
 
 /* ---------------- the server ---------------- */
@@ -319,16 +116,31 @@ function markPaid(o, { provider, razorpayPaymentId, via, note }) {
 function createServer(options = {}) {
   const env = options.env || process.env;
   const rootDir = options.rootDir || __dirname;
+  const prod = isProduction(env);
+  const clock = options.now || Date.now;
+  const iso = () => new Date(clock()).toISOString();
   const publicDir = path.resolve(options.publicDir || env.PUBLIC_DIR || path.join(rootDir, 'public'));
   const catalogDir = path.resolve(options.catalogDir || env.CATALOG_DIR || path.join(rootDir, 'data'));
   const dataDir = path.resolve(options.dataDir || env.DATA_DIR || path.join(rootDir, 'data'));
+  const backupDir = path.resolve(env.BACKUP_DIR || path.join(dataDir, 'backups'));
   const quiet = options.log === false || env.LOG === '0';
   const log = quiet ? () => {} : (...a) => console.log(...a);
   const warn = quiet ? () => {} : (...a) => console.warn(...a);
   const fetchImpl = options.fetch || globalThis.fetch;
 
-  const store = createStore(dataDir);
-  const catalog = createCatalog(catalogDir, warn);
+  if (!env.DATA_KEY) {
+    throw new Error(
+      prod
+        ? 'DATA_KEY is not set. In production the server refuses to start without it (see README: "Encryption key").'
+        : 'DATA_KEY is not set. Run `npm run gen-key` and put the value in .env.',
+    );
+  }
+
+  const store = openStore({ env, dataDir, catalogDir, backupDir, now: clock, log, warn });
+  const { db, repo } = store;
+
+  const backups = createBackupScheduler({ db, dir: backupDir, keep: intEnv(env, 'BACKUP_KEEP', 14, { min: 1 }), log, warn });
+  if (env.BACKUP_AUTO !== '0') backups.start();
 
   const rzp = {
     keyId: env.RAZORPAY_KEY_ID || '',
@@ -337,38 +149,49 @@ function createServer(options = {}) {
     apiBase: (env.RAZORPAY_API_BASE || 'https://api.razorpay.com').replace(/\/+$/, ''),
   };
   rzp.enabled = Boolean(rzp.keyId && rzp.keySecret);
-  const adminToken = env.ADMIN_TOKEN || '';
   const trustProxy = env.TRUST_PROXY === 'true' ? 1 : Math.max(0, parseInt(env.TRUST_PROXY, 10) || 0);
-  const intEnv = (name, fallback) => {
-    const n = parseInt(env[name], 10);
-    return Number.isFinite(n) && n >= 0 ? n : fallback;
-  };
+  const forceHttps = env.FORCE_HTTPS === '1' || env.FORCE_HTTPS === 'true';
   const limits = {
-    post: intEnv('RATE_LIMIT_POST', 60),
-    quote: intEnv('RATE_LIMIT_QUOTE', 120),
-    orders: intEnv('RATE_LIMIT_ORDERS', 10),
-    track: intEnv('RATE_LIMIT_TRACK', 20),
-    adminFail: 20,
+    post: intEnv(env, 'RATE_LIMIT_POST', 60),
+    quote: intEnv(env, 'RATE_LIMIT_QUOTE', 120),
+    orders: intEnv(env, 'RATE_LIMIT_ORDERS', 10),
+    track: intEnv(env, 'RATE_LIMIT_TRACK', 20),
   };
 
-  /* ---- rate limiting: fixed one-minute windows per IP and bucket ---- */
+  /* ---- store settings (DB) in the shape pricing.quote expects ---- */
+  function getConfig() {
+    const s = repo.getSettings();
+    delete s.buildBox;
+    return { ...s, coupons: repo.couponMap() };
+  }
+  const demoActive = (config) => !prod && config.demo === true;
+  function paymentModes(config) {
+    return {
+      online: rzp.enabled,
+      provider: rzp.enabled ? 'razorpay' : null,
+      keyId: rzp.enabled ? rzp.keyId : null,
+      demo: !rzp.enabled && demoActive(config),
+    };
+  }
+  const storeName = (config) => str(config.storeName, 'GULLY POP');
+
+  /* ---- rate limiting: fixed windows per key ---- */
   const buckets = new Map();
-  function hit(key, limit, peek = false) {
-    const now = Date.now();
+  function hit(key, limit, windowMs = 60000) {
+    const t = clock();
     let b = buckets.get(key);
-    if (!b || now - b.start >= 60000) {
-      b = { start: now, count: 0 };
+    if (!b || t - b.start >= windowMs) {
+      b = { start: t, count: 0 };
       buckets.set(key, b);
     }
-    if (!peek) b.count++;
+    b.count++;
     if (buckets.size > 20000) {
-      for (const [k, v] of buckets) if (now - v.start >= 60000) buckets.delete(k);
+      for (const [k, v] of buckets) if (t - v.start >= 15 * 60000) buckets.delete(k);
     }
-    return { ok: limit <= 0 || b.count <= limit, retryAfter: Math.max(1, Math.ceil((b.start + 60000 - now) / 1000)) };
+    return { ok: limit <= 0 || b.count <= limit, retryAfter: Math.max(1, Math.ceil((b.start + windowMs - t) / 1000)) };
   }
   function rateCheck(bucket, ip) {
-    const limit = limits[bucket];
-    const r = hit(`${bucket}:${ip}`, limit);
+    const r = hit(`${bucket}:${ip}`, limits[bucket]);
     if (!r.ok) {
       throw new HttpError(429, 'rate_limited', 'Too many requests. Please wait a minute and try again.', null, {
         'Retry-After': String(r.retryAfter),
@@ -376,43 +199,91 @@ function createServer(options = {}) {
     }
   }
 
+  function forwarded(req, header) {
+    const list = String(req.headers[header] || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return list.length ? list[Math.max(0, list.length - trustProxy)] : null;
+  }
   function clientIp(req) {
     if (trustProxy > 0) {
-      const xff = String(req.headers['x-forwarded-for'] || '')
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      if (xff.length) return xff[Math.max(0, xff.length - trustProxy)];
+      const ip = forwarded(req, 'x-forwarded-for');
+      if (ip) return ip;
     }
     return req.socket.remoteAddress || 'unknown';
   }
-
-  function checkAdmin(req, ip) {
-    if (!adminToken) throw new HttpError(503, 'admin_disabled', 'Set ADMIN_TOKEN to enable admin');
-    const key = `adminFail:${ip}`;
-    if (!hit(key, limits.adminFail, true).ok) {
-      throw new HttpError(429, 'rate_limited', 'Too many wrong tokens. Wait a minute and try again.');
+  function isSecure(req) {
+    if (req.socket.encrypted) return true;
+    return trustProxy > 0 && String(forwarded(req, 'x-forwarded-proto') || '').toLowerCase() === 'https';
+  }
+  function sameOrigin(req, secure) {
+    const host = String(req.headers.host || '').toLowerCase();
+    if (!host) return false;
+    const expected = `${secure ? 'https' : 'http'}://${host}`;
+    const origin = req.headers.origin;
+    if (origin) return origin.toLowerCase() === expected;
+    const referer = req.headers.referer;
+    if (!referer) return false;
+    try {
+      return new URL(referer).origin.toLowerCase() === expected;
+    } catch {
+      return false;
     }
-    const m = /^Bearer\s+(\S+)\s*$/i.exec(String(req.headers.authorization || ''));
-    if (!m || !safeEqual(m[1], adminToken)) {
-      hit(key, limits.adminFail);
-      throw new HttpError(401, 'unauthorized', 'Admin token missing or incorrect.', null, { 'WWW-Authenticate': 'Bearer' });
+  }
+
+  /* ---- admin sessions ---- */
+  const cookieName = (secure) => (secure ? COOKIE_SECURE : COOKIE_PLAIN);
+  function setCookie(ctx, value, maxAgeSec) {
+    ctx.res.setHeader('Set-Cookie', serializeCookie(cookieName(ctx.secure), value, { maxAge: maxAgeSec, secure: ctx.secure }));
+  }
+  const sessionToken = (req, secure) => parseCookies(req.headers.cookie).get(cookieName(secure)) || null;
+  const sessions = {
+    IDLE_MS,
+    ABSOLUTE_MS,
+    start(ctx, admin) {
+      const s = repo.createSession({ adminId: admin.id, ip: ctx.ip, userAgent: ctx.req.headers['user-agent'], absoluteMs: ABSOLUTE_MS });
+      setCookie(ctx, s.token, ABSOLUTE_MS / 1000);
+      return s;
+    },
+    endCurrent(ctx) {
+      const token = sessionToken(ctx.req, ctx.secure);
+      if (token) repo.deleteSession(authLib.sha256hex(token));
+    },
+    clearCookie(ctx) {
+      setCookie(ctx, '', 0);
+    },
+  };
+  function authenticate(req, secure) {
+    const token = sessionToken(req, secure);
+    if (!token || token.length > 100) return null;
+    const hash = authLib.sha256hex(token);
+    const s = repo.getSession(hash);
+    if (!s) return { expired: true };
+    const t = clock();
+    if (t >= s.expires_at || t - s.last_seen_at >= IDLE_MS) {
+      repo.deleteSession(hash);
+      return { expired: true };
     }
+    const admin = repo.getAdminById(s.admin_id);
+    if (!admin) return { expired: true };
+    if (t - s.last_seen_at > 30000) {
+      repo.touchSession(hash, t);
+      s.last_seen_at = t;
+    }
+    return { admin, session: s };
   }
 
-  function paymentModes(config) {
-    return {
-      online: rzp.enabled,
-      provider: rzp.enabled ? 'razorpay' : null,
-      keyId: rzp.enabled ? rzp.keyId : null,
-      demo: !rzp.enabled && config.demo === true,
-    };
+  /* ---- first-run setup code (hash only, in memory) ---- */
+  const setup = { state: { hash: null, expiresAt: 0, failures: 0 } };
+  function issueSetupCode() {
+    const code = authLib.newSetupCode();
+    setup.state = { hash: authLib.sha256hex(code), expiresAt: clock() + SETUP_CODE_MS, failures: 0 };
+    (options.onSetupCode || defaultSetupPrinter)(code, setup.state.expiresAt);
   }
+  if (repo.countAdmins() === 0) issueSetupCode();
 
-  function storeName(config) {
-    return str(config.storeName, 'GULLY POP');
-  }
-
+  /* ---- Razorpay ---- */
   function razorpayCheckout(order, config) {
     return {
       provider: 'razorpay',
@@ -468,12 +339,7 @@ function createServer(options = {}) {
     const res = await fetchImpl(`${rzp.apiBase}/v1/orders`, {
       method: 'POST',
       headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        amount: order.totals.total * 100,
-        currency: 'INR',
-        receipt: order.id,
-        notes: { orderId: order.id },
-      }),
+      body: JSON.stringify({ amount: order.totals.total * 100, currency: 'INR', receipt: order.id, notes: { orderId: order.id } }),
       signal: AbortSignal.timeout(15000),
     });
     const text = await res.text();
@@ -484,117 +350,38 @@ function createServer(options = {}) {
       /* not JSON */
     }
     if (!res.ok || !data || typeof data.id !== 'string') {
-      const detail = data && data.error && data.error.description ? `: ${data.error.description}` : '';
+      const detail = data && data.error && data.error.description ? `: ${String(data.error.description).slice(0, 200)}` : '';
       throw new Error(`Razorpay order create failed (HTTP ${res.status}${detail})`);
     }
     return data;
   }
 
-  async function orderWithKey(rawId, key) {
+  function orderWithKey(rawId, key) {
     const id = String(rawId || '').trim().toUpperCase();
-    const order = ORDER_ID_RE.test(id) ? await store.getOrder(id) : null;
-    if (!order || typeof key !== 'string' || !safeEqual(key, String(order.accessKey || ''))) {
-      throw new HttpError(404, 'not_found', "We couldn't find that order.");
-    }
+    const order = ORDER_ID_RE.test(id) ? repo.getOrderWithKey(id, key) : null;
+    if (!order) throw new HttpError(404, 'not_found', "We couldn't find that order.");
     return order;
   }
 
-  /* ---- response helpers ---- */
-
-  function sendJson(res, status, data, headers) {
-    const body = JSON.stringify(data);
-    res.writeHead(status, {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Robots-Tag': 'noindex',
-      'Content-Length': Buffer.byteLength(body),
-      ...(headers || {}),
-    });
-    res.end(body);
-  }
-
-  function sendText(req, res, status, text, headers) {
-    res.writeHead(status, {
-      'Content-Type': 'text/plain; charset=utf-8',
-      'Content-Length': Buffer.byteLength(text),
-      'Cache-Control': 'no-cache',
-      ...(headers || {}),
-    });
-    res.end(req.method === 'HEAD' ? undefined : text);
-  }
-
-  function validationError(fields, extra) {
-    return new HttpError(400, 'validation', 'Please check the highlighted fields.', { fields, ...(extra || {}) });
-  }
-
-  /* ---- body reading ---- */
-
-  function readBody(req) {
-    return new Promise((resolve, reject) => {
-      const tooBig = (close) =>
-        new HttpError(413, 'payload_too_large', 'Request body is too large (32 KB max).', null, close ? { Connection: 'close' } : null);
-      const declared = Number(req.headers['content-length']);
-      if (Number.isFinite(declared) && declared > BODY_HARD_CAP) return reject(tooBig(true));
-      const chunks = [];
-      let size = 0;
-      let done = false;
-      req.on('data', (chunk) => {
-        if (done) return;
-        size += chunk.length;
-        if (size > BODY_LIMIT) {
-          chunks.length = 0;
-          if (size > BODY_HARD_CAP) {
-            done = true;
-            reject(tooBig(true));
-          }
-          return;
-        }
-        chunks.push(chunk);
-      });
-      req.on('end', () => {
-        if (done) return;
-        done = true;
-        if (size > BODY_LIMIT) reject(tooBig(false));
-        else resolve(Buffer.concat(chunks));
-      });
-      req.on('error', (err) => {
-        if (done) return;
-        done = true;
-        reject(err);
-      });
-      req.on('close', () => {
-        if (done) return;
-        done = true;
-        reject(new HttpError(400, 'aborted', 'Request was interrupted.'));
-      });
-    });
-  }
-
-  function parseJson(raw) {
-    if (!raw.length) return {};
-    let data;
-    try {
-      data = JSON.parse(raw.toString('utf8'));
-    } catch {
-      throw new HttpError(400, 'bad_json', 'Request body must be valid JSON.');
-    }
-    if (!isObj(data)) throw new HttpError(400, 'bad_json', 'Request body must be a JSON object.');
-    return data;
-  }
-
-  /* ---------------- API handlers ---------------- */
+  /* ---------------- public API ---------------- */
 
   const api = {
     health(ctx) {
-      sendJson(ctx.res, 200, { ok: true });
+      let ok = false;
+      try {
+        ok = db.get('SELECT 1 AS ok').ok === 1;
+      } catch {
+        ok = false;
+      }
+      sendJson(ctx.res, ok ? 200 : 503, { ok, db: ok });
     },
 
     config(ctx) {
-      const config = catalog.config();
+      const config = getConfig();
       const s = pricing.settings(config);
       sendJson(ctx.res, 200, {
         storeName: storeName(config),
-        demo: config.demo === true,
+        demo: demoActive(config),
         currency: str(config.currency, 'INR'),
         freeShippingThreshold: s.freeShippingThreshold,
         shippingFee: s.shippingFee,
@@ -605,39 +392,36 @@ function createServer(options = {}) {
         legal: isObj(config.legal) ? config.legal : {},
         payments: paymentModes(config),
         maxQtyPerLine: s.maxQtyPerLine,
+        blockedPincodePrefixes: s.blockedPincodePrefixes,
         states: validate.REGIONS,
       });
     },
 
     products(ctx) {
-      const data = catalog.products();
-      sendJson(ctx.res, 200, {
-        products: Array.isArray(data.products) ? data.products : [],
-        buildBox: isObj(data.buildBox) ? data.buildBox : null,
-      });
+      sendJson(ctx.res, 200, repo.catalog());
     },
 
     quote(ctx) {
       const b = ctx.body;
       const q = pricing.quote(
-        { items: b.items, coupon: b.coupon, pincode: b.pincode, paymentMethod: b.paymentMethod },
-        catalog.products(),
-        catalog.config(),
+        { items: b.items, coupon: b.coupon, pincode: b.pincode, paymentMethod: b.paymentMethod, now: clock() },
+        repo.catalog(),
+        getConfig(),
       );
       sendJson(ctx.res, 200, q);
     },
 
     async createOrder(ctx) {
       const body = ctx.body;
-      const config = catalog.config();
+      const config = getConfig();
       const payments = paymentModes(config);
       const checked = validate.validateCheckout(body);
       const fields = checked.fields;
       const method = body.paymentMethod;
 
       const q = pricing.quote(
-        { items: body.items, coupon: body.coupon, pincode: checked.address.pincode || null, paymentMethod: method },
-        catalog.products(),
+        { items: body.items, coupon: body.coupon, pincode: checked.address.pincode || null, paymentMethod: method, now: clock() },
+        repo.catalog(),
         config,
       );
 
@@ -660,40 +444,51 @@ function createServer(options = {}) {
       if (Object.keys(fields).length) throw validationError(fields, q.errors.length ? { errors: q.errors } : null);
 
       if (typeof body.expectedTotal === 'number' && body.expectedTotal !== q.total) {
-        throw new HttpError(409, 'price_changed', 'Prices changed since you opened checkout. Please review your order.', {
-          quote: q,
-        });
+        throw new HttpError(409, 'price_changed', 'Prices changed since you opened checkout. Please review your order.', { quote: q });
       }
 
-      const at = nowIso();
+      const at = iso();
       const isCod = method === 'cod';
       const status = isCod ? 'confirmed' : 'pending_payment';
       const provider = isCod ? 'cod' : payments.online ? 'razorpay' : 'demo';
-      const order = await store.createOrder((id) => ({
-        id,
-        accessKey: newAccessKey(),
-        createdAt: at,
-        updatedAt: at,
-        status,
-        paymentMethod: method,
-        payment: { provider, status: isCod ? 'due' : 'pending' },
-        customer: checked.customer,
-        address: { ...checked.address, pincode: q.pincode.pincode },
-        lines: q.lines,
-        totals: {
-          subtotal: q.subtotal,
-          mrpTotal: q.mrpTotal,
-          discount: q.discount,
-          shipping: q.shipping,
-          codFee: q.codFee,
-          total: q.total,
-        },
-        coupon: q.coupon && q.coupon.valid ? { code: q.coupon.code, label: q.coupon.label, discount: q.discount } : null,
-        notes: checked.notes,
-        courier: null,
-        trackingId: null,
-        timeline: [{ status, at, note: isCod ? 'Order placed (cash on delivery)' : 'Order placed, waiting for payment' }],
-      }));
+      const accessKey = newAccessKey();
+      const couponCode = q.coupon && q.coupon.valid ? q.coupon.code : null;
+
+      // One transaction: claim the coupon use and save the order, or neither.
+      const order = db.tx(() => {
+        if (couponCode && !repo.consumeCoupon(couponCode)) {
+          throw validationError({ coupon: 'This code has just been fully used.' });
+        }
+        let id;
+        do id = newOrderId(clock());
+        while (repo.orderExists(id));
+        const o = {
+          id,
+          createdAt: at,
+          updatedAt: at,
+          status,
+          paymentMethod: method,
+          payment: { provider, status: isCod ? 'due' : 'pending' },
+          customer: checked.customer,
+          address: { ...checked.address, pincode: q.pincode.pincode },
+          lines: q.lines,
+          totals: {
+            subtotal: q.subtotal,
+            mrpTotal: q.mrpTotal,
+            discount: q.discount,
+            shipping: q.shipping,
+            codFee: q.codFee,
+            total: q.total,
+          },
+          coupon: couponCode ? { code: couponCode, label: q.coupon.label, discount: q.discount } : null,
+          notes: checked.notes,
+          courier: null,
+          trackingId: null,
+          timeline: [{ status, at, note: isCod ? 'Order placed (cash on delivery)' : 'Order placed, waiting for payment', by: 'customer' }],
+        };
+        repo.insertOrder(o, { accessKey });
+        return o;
+      });
       log(`[order] ${order.id} created: ${method}, ₹${order.totals.total}`);
 
       let payment;
@@ -702,20 +497,23 @@ function createServer(options = {}) {
       else {
         try {
           const rp = await createRazorpayOrder(order);
-          const saved = await store.updateOrder(order.id, (o) => {
+          const saved = repo.updateOrder(order.id, (o) => {
             o.payment.razorpayOrderId = rp.id;
-            o.updatedAt = nowIso();
+            o.updatedAt = iso();
           });
           payment = razorpayCheckout(saved, config);
         } catch (err) {
           warn(`[razorpay] ${order.id}: ${err.message}`);
-          await store.updateOrder(order.id, (o) => {
-            const t = nowIso();
-            o.status = 'payment_failed';
-            o.payment.status = 'failed';
-            o.payment.error = 'gateway_unavailable';
-            o.updatedAt = t;
-            o.timeline.push({ status: 'payment_failed', at: t, note: 'Payment could not be started' });
+          db.tx(() => {
+            repo.updateOrder(order.id, (o) => {
+              const t = iso();
+              o.status = 'payment_failed';
+              o.payment.status = 'failed';
+              o.payment.error = 'gateway_unavailable';
+              o.updatedAt = t;
+              o.timeline.push({ status: 'payment_failed', at: t, note: 'Payment could not be started', by: 'system' });
+            });
+            if (couponCode) repo.releaseCoupon(couponCode); // the order was never payable
           });
           throw new HttpError(
             502,
@@ -726,26 +524,18 @@ function createServer(options = {}) {
         }
       }
 
-      sendJson(ctx.res, 201, {
-        orderId: order.id,
-        accessKey: order.accessKey,
-        status: order.status,
-        total: order.totals.total,
-        payment,
-      });
+      sendJson(ctx.res, 201, { orderId: order.id, accessKey, status: order.status, total: order.totals.total, payment });
     },
 
-    async getOrder(ctx) {
-      const order = await orderWithKey(ctx.params[0], ctx.url.searchParams.get('k'));
-      sendJson(ctx.res, 200, publicOrder(order, catalog.config()));
+    getOrder(ctx) {
+      const order = orderWithKey(ctx.params[0], ctx.url.searchParams.get('k'));
+      sendJson(ctx.res, 200, publicOrder(order, getConfig()));
     },
 
-    async verify(ctx) {
+    verify(ctx) {
       const body = ctx.body;
-      const order = await orderWithKey(ctx.params[0], body.accessKey);
-      if (!rzp.enabled) {
-        throw new HttpError(409, 'online_payments_disabled', 'Online payments aren’t set up on this store.');
-      }
+      const order = orderWithKey(ctx.params[0], body.accessKey);
+      if (!rzp.enabled) throw new HttpError(409, 'online_payments_disabled', 'Online payments aren’t set up on this store.');
       const rOrder = body.razorpay_order_id;
       const rPay = body.razorpay_payment_id;
       const sig = body.razorpay_signature;
@@ -756,7 +546,7 @@ function createServer(options = {}) {
         throw new HttpError(400, 'payment_mismatch', 'This payment doesn’t belong to this order.');
       }
       const expected = hmacHex(rzp.keySecret, `${order.payment.razorpayOrderId}|${rPay}`);
-      if (!safeEqual(expected, sig)) {
+      if (!authLib.safeEqual(expected, sig)) {
         warn(`[razorpay] ${order.id}: bad payment signature`);
         throw new HttpError(
           400,
@@ -764,38 +554,32 @@ function createServer(options = {}) {
           'We couldn’t verify this payment. If money was deducted it will be confirmed automatically or refunded. Contact us with your order ID.',
         );
       }
-      const updated = await store.updateOrder(order.id, (o) =>
-        markPaid(o, { provider: 'razorpay', razorpayPaymentId: rPay, via: 'checkout' }),
+      const updated = repo.updateOrder(order.id, (o) =>
+        markPaid(o, { provider: 'razorpay', razorpayPaymentId: rPay, via: 'checkout', at: iso() }),
       );
       log(`[order] ${order.id} payment verified (${updated.status})`);
       sendJson(ctx.res, 200, { ok: true, status: updated.status });
     },
 
-    async demoPay(ctx) {
-      const config = catalog.config();
-      if (!paymentModes(config).demo) {
-        throw new HttpError(403, 'demo_disabled', 'Demo payments are switched off on this store.');
-      }
-      const order = await orderWithKey(ctx.params[0], ctx.body.accessKey);
-      if (order.paymentMethod !== 'online') {
-        throw new HttpError(409, 'not_payable', 'This is a cash on delivery order.');
-      }
+    demoPay(ctx) {
+      if (!paymentModes(getConfig()).demo) throw new HttpError(403, 'demo_disabled', 'Demo payments are switched off on this store.');
+      const order = orderWithKey(ctx.params[0], ctx.body.accessKey);
+      if (order.paymentMethod !== 'online') throw new HttpError(409, 'not_payable', 'This is a cash on delivery order.');
       if (!['pending_payment', 'payment_failed'].includes(order.status) && !(order.payment && order.payment.paidAt)) {
         throw new HttpError(409, 'not_payable', 'This order can’t be paid now.');
       }
-      const updated = await store.updateOrder(order.id, (o) =>
-        markPaid(o, { provider: 'demo', via: 'demo', note: 'Payment received (demo mode)' }),
+      const updated = repo.updateOrder(order.id, (o) =>
+        markPaid(o, { provider: 'demo', via: 'demo', note: 'Payment received (demo mode)', at: iso() }),
       );
       sendJson(ctx.res, 200, { ok: true, status: updated.status });
     },
 
-    async webhook(ctx) {
+    webhook(ctx) {
       if (!rzp.webhookSecret) {
         throw new HttpError(503, 'webhook_disabled', 'Set RAZORPAY_WEBHOOK_SECRET to enable the Razorpay webhook.');
       }
       const sig = String(ctx.req.headers['x-razorpay-signature'] || '');
-      const expected = hmacHex(rzp.webhookSecret, ctx.raw);
-      if (!sig || !safeEqual(expected, sig)) {
+      if (!sig || !authLib.safeEqual(hmacHex(rzp.webhookSecret, ctx.raw), sig)) {
         warn('[webhook] rejected: bad signature');
         throw new HttpError(400, 'bad_signature', 'Invalid webhook signature.');
       }
@@ -811,48 +595,46 @@ function createServer(options = {}) {
       const ourId = [isObj(pay.notes) && pay.notes.orderId, isObj(rOrder.notes) && rOrder.notes.orderId, rOrder.receipt].find(
         (x) => typeof x === 'string' && ORDER_ID_RE.test(x),
       );
-
-      let order = ourId ? await store.getOrder(ourId) : null;
+      let order = ourId ? repo.getOrder(ourId) : null;
       if (order && razorpayOrderId && order.payment && order.payment.razorpayOrderId !== razorpayOrderId) order = null;
-      if (!order && razorpayOrderId) order = await store.findOrderByRazorpayOrderId(razorpayOrderId);
+      if (!order && razorpayOrderId) order = repo.findOrderByRazorpayOrderId(razorpayOrderId);
       if (!order) {
         warn(`[webhook] ${type}: no matching order for ${razorpayOrderId || ourId || 'unknown'}`);
         return sendJson(ctx.res, 200, { ok: true, matched: false });
       }
-
       const paymentId = typeof pay.id === 'string' && pay.id.length <= 100 ? pay.id : undefined;
       if (type === 'payment.failed') {
-        await store.updateOrder(order.id, (o) => {
+        repo.updateOrder(order.id, (o) => {
           if (o.payment && o.payment.paidAt) return false;
           const reason = typeof pay.error_description === 'string' ? `: ${pay.error_description.slice(0, 200)}` : '';
-          o.timeline.push({ status: o.status, at: nowIso(), note: `Payment attempt failed${reason}`, internal: true });
-          o.updatedAt = nowIso();
+          o.timeline.push({ status: o.status, at: iso(), note: `Payment attempt failed${reason}`, internal: true, by: 'webhook' });
+          o.updatedAt = iso();
         });
         return sendJson(ctx.res, 200, { ok: true, matched: true });
       }
-
       const paid = type === 'order.paid' && Number.isFinite(rOrder.amount_paid) ? rOrder.amount_paid : pay.amount;
       if (Number.isFinite(paid) && paid < order.totals.total * 100) {
-        await store.updateOrder(order.id, (o) => {
+        repo.updateOrder(order.id, (o) => {
           o.timeline.push({
             status: o.status,
-            at: nowIso(),
+            at: iso(),
             note: `Webhook ${type} reported ₹${paid / 100}, expected ₹${o.totals.total}. Not marked paid.`,
             internal: true,
+            by: 'webhook',
           });
+          o.updatedAt = iso();
         });
         warn(`[webhook] ${order.id}: amount mismatch (${paid} paise)`);
         return sendJson(ctx.res, 200, { ok: true, matched: true, paid: false });
       }
-
-      const updated = await store.updateOrder(order.id, (o) =>
-        markPaid(o, { provider: 'razorpay', razorpayPaymentId: paymentId, via: 'webhook' }),
+      const updated = repo.updateOrder(order.id, (o) =>
+        markPaid(o, { provider: 'razorpay', razorpayPaymentId: paymentId, via: 'webhook', at: iso() }),
       );
       log(`[webhook] ${type} -> ${order.id} (${updated.status})`);
       sendJson(ctx.res, 200, { ok: true, matched: true, status: updated.status });
     },
 
-    async track(ctx) {
+    track(ctx) {
       const body = ctx.body;
       const orderId = typeof body.orderId === 'string' ? body.orderId.trim().toUpperCase() : '';
       const phone = validate.normalizePhone(body.phone);
@@ -860,10 +642,9 @@ function createServer(options = {}) {
       if (!ORDER_ID_RE.test(orderId)) fields.orderId = 'Enter your order ID, like GP-261105-AB2C';
       if (!phone) fields.phone = 'Enter the 10-digit mobile number you ordered with';
       if (Object.keys(fields).length) throw validationError(fields);
-      const order = await store.getOrder(orderId);
-      if (!order || !order.customer || !safeEqual(String(order.customer.phone), phone)) {
-        throw new HttpError(404, 'not_found', 'We couldn’t find an order with that ID and phone number.');
-      }
+      // Phone check uses the blind index only; the order is decrypted only after it matches.
+      const order = repo.orderPhoneMatches(orderId, phone) ? repo.getOrder(orderId) : null;
+      if (!order) throw new HttpError(404, 'not_found', 'We couldn’t find an order with that ID and phone number.');
       const out = {
         orderId: order.id,
         status: order.status,
@@ -878,167 +659,26 @@ function createServer(options = {}) {
       sendJson(ctx.res, 200, out);
     },
 
-    async subscribe(ctx) {
+    subscribe(ctx) {
       const email = validate.normalizeEmail(ctx.body.email);
       if (!email) throw validationError({ email: 'Enter a valid email address' });
       if (ctx.body._hp) return sendJson(ctx.res, 200, { ok: true });
       const source = typeof ctx.body.source === 'string' ? validate.cleanText(ctx.body.source).slice(0, 40) : '';
-      await store.addSubscriber(email, source ? { source } : {});
+      repo.addSubscriber(email, { source: source || null });
       sendJson(ctx.res, 200, { ok: true });
     },
 
-    async contact(ctx) {
+    contact(ctx) {
       const { fields, value } = validate.validateContact(ctx.body);
       if (Object.keys(fields).length) throw validationError(fields);
       if (ctx.body._hp) return sendJson(ctx.res, 200, { ok: true });
-      await store.addMessage(value);
+      repo.addMessage(value);
       log(`[contact] new ${value.topic} message`);
       sendJson(ctx.res, 200, { ok: true });
     },
-
-    /* ---- admin ---- */
-
-    async adminOrders(ctx) {
-      const orders = filterOrders(await store.listOrders(), ctx.url.searchParams);
-      sendJson(ctx.res, 200, { orders, total: orders.length });
-    },
-
-    async adminOrder(ctx) {
-      const id = String(ctx.params[0]).trim().toUpperCase();
-      const order = ORDER_ID_RE.test(id) ? await store.getOrder(id) : null;
-      if (!order) throw new HttpError(404, 'not_found', 'Order not found.');
-      sendJson(ctx.res, 200, order);
-    },
-
-    async adminUpdate(ctx) {
-      const id = String(ctx.params[0]).trim().toUpperCase();
-      const body = ctx.body;
-      const fields = {};
-      let status;
-      if (body.status !== undefined && body.status !== null && body.status !== '') {
-        if (ORDER_STATUSES.includes(body.status)) status = body.status;
-        else fields.status = `Status must be one of: ${ORDER_STATUSES.join(', ')}`;
-      }
-      const courier = body.courier === undefined ? undefined : validate.cleanText(body.courier);
-      if (courier === null || (courier && courier.length > 80)) fields.courier = 'Courier should be under 80 characters';
-      const trackingId = body.trackingId === undefined ? undefined : validate.cleanText(body.trackingId);
-      if (trackingId === null || (trackingId && trackingId.length > 100)) fields.trackingId = 'Tracking ID should be under 100 characters';
-      const note = body.note === undefined ? '' : validate.cleanText(body.note, true);
-      if (note === null || note.length > 1000) fields.note = 'Note should be under 1000 characters';
-      if (Object.keys(fields).length) throw validationError(fields);
-      if (status === undefined && courier === undefined && trackingId === undefined && !note) {
-        throw new HttpError(400, 'validation', 'Nothing to update.', { fields: {} });
-      }
-      const internal = body.internal === true;
-
-      const updated = await store.updateOrder(id, (o) => {
-        const at = nowIso();
-        o.timeline = Array.isArray(o.timeline) ? o.timeline : [];
-        o.payment = isObj(o.payment) ? o.payment : {};
-        let shippingChanged = false;
-        if (courier !== undefined && courier !== (o.courier || '')) {
-          o.courier = courier || null;
-          shippingChanged = true;
-        }
-        if (trackingId !== undefined && trackingId !== (o.trackingId || '')) {
-          o.trackingId = trackingId || null;
-          shippingChanged = true;
-        }
-        const statusChanged = Boolean(status) && status !== o.status;
-        if (statusChanged) {
-          o.status = status;
-          if (status === 'paid' && !o.payment.paidAt) {
-            o.payment.status = 'paid';
-            o.payment.paidAt = at;
-            o.payment.via = 'admin';
-          }
-          if (status === 'delivered' && o.paymentMethod === 'cod' && !o.payment.paidAt) {
-            o.payment.status = 'paid';
-            o.payment.paidAt = at;
-            o.payment.via = 'cod';
-          }
-          if (status === 'refunded') {
-            o.payment.status = 'refunded';
-            o.payment.refundedAt = at;
-          }
-        }
-        const publicNote = note && !internal ? note : '';
-        const entries = [];
-        if (statusChanged) {
-          let def = DEFAULT_STATUS_NOTES[status] || '';
-          if (status === 'shipped' && (o.courier || o.trackingId)) def = `Shipped. ${trackingNote(o)}`;
-          entries.push({ status: o.status, at, note: publicNote || def });
-        } else if (shippingChanged) {
-          entries.push({ status: o.status, at, note: publicNote || trackingNote(o) });
-        } else if (publicNote) {
-          entries.push({ status: o.status, at, note: publicNote });
-        }
-        if (note && internal) entries.push({ status: o.status, at, note, internal: true });
-        if (!entries.length) return false;
-        o.timeline.push(...entries);
-        o.updatedAt = at;
-        return true;
-      });
-      if (!updated) throw new HttpError(404, 'not_found', 'Order not found.');
-      log(`[admin] ${updated.id} -> ${updated.status}`);
-      sendJson(ctx.res, 200, updated);
-    },
-
-    async adminCsv(ctx) {
-      const orders = filterOrders(await store.listOrders(), ctx.url.searchParams);
-      const csv = ordersCsv(orders);
-      ctx.res.writeHead(200, {
-        'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="gully-pop-orders-${istDayKey()}.csv"`,
-        'Cache-Control': 'no-store',
-        'Content-Length': Buffer.byteLength(csv),
-      });
-      ctx.res.end(csv);
-    },
-
-    async adminSubscribers(ctx) {
-      const subscribers = await store.listSubscribers();
-      sendJson(ctx.res, 200, { subscribers, total: subscribers.length });
-    },
-
-    async adminMessages(ctx) {
-      const messages = await store.listMessages();
-      sendJson(ctx.res, 200, { messages, total: messages.length });
-    },
-
-    async adminStats(ctx) {
-      const [orders, subscribers, messages] = await Promise.all([
-        store.listOrders(),
-        store.listSubscribers(),
-        store.listMessages(),
-      ]);
-      const byStatus = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0]));
-      const todayKey = istDayKey();
-      const today = { orders: 0, value: 0, revenuePaid: 0 };
-      let revenuePaid = 0;
-      for (const o of orders) {
-        byStatus[o.status] = (byStatus[o.status] || 0) + 1;
-        const total = (o.totals && o.totals.total) || 0;
-        if (isRevenue(o)) revenuePaid += total;
-        if (o.createdAt && istDayKey(o.createdAt) === todayKey) {
-          today.orders++;
-          if (!['cancelled', 'refunded', 'payment_failed', 'pending_payment'].includes(o.status)) today.value += total;
-          if (isRevenue(o)) today.revenuePaid += total;
-        }
-      }
-      sendJson(ctx.res, 200, {
-        orders: orders.length,
-        revenuePaid,
-        byStatus,
-        today,
-        subscribers: subscribers.length,
-        messages: messages.length,
-      });
-    },
   };
 
-  // [method, path regex, handler, options]. Each public POST counts against one rate-limit bucket:
-  // its own `limit` bucket if it has one, otherwise the shared 'post' bucket.
+  // [method, path regex, handler, options]. Each public POST counts against one rate-limit bucket.
   const routes = [
     ['GET', /^\/api\/health$/, api.health],
     ['GET', /^\/api\/config$/, api.config],
@@ -1052,16 +692,12 @@ function createServer(options = {}) {
     ['POST', /^\/api\/track$/, api.track, { limit: 'track' }],
     ['POST', /^\/api\/subscribe$/, api.subscribe],
     ['POST', /^\/api\/contact$/, api.contact],
-    ['GET', /^\/api\/admin\/orders\.csv$/, api.adminCsv, { admin: true }],
-    ['GET', /^\/api\/admin\/orders$/, api.adminOrders, { admin: true }],
-    ['GET', /^\/api\/admin\/orders\/([^/]+)$/, api.adminOrder, { admin: true }],
-    ['PATCH', /^\/api\/admin\/orders\/([^/]+)$/, api.adminUpdate, { admin: true }],
-    ['GET', /^\/api\/admin\/subscribers$/, api.adminSubscribers, { admin: true }],
-    ['GET', /^\/api\/admin\/messages$/, api.adminMessages, { admin: true }],
-    ['GET', /^\/api\/admin\/stats$/, api.adminStats, { admin: true }],
+    ...createAdminApi({ repo, db, prod, clock, iso, log, warn, hit, sessions, setup }),
   ];
 
-  async function handleApi(req, res, url, ip) {
+  const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+  async function handleApi(req, res, url, ip, secure) {
     const pathname = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
     const matching = routes.filter(([, re]) => re.test(pathname));
     if (!matching.length) throw new HttpError(404, 'not_found', 'No such API endpoint.');
@@ -1077,12 +713,39 @@ function createServer(options = {}) {
     } catch {
       throw new HttpError(404, 'not_found', 'Not found.');
     }
-    if (opts.admin) checkAdmin(req, ip);
-    const ctx = { req, res, url, params, ip, body: {}, raw: null };
-    if (method === 'POST' || method === 'PATCH') {
-      if (!opts.admin && !opts.noRateLimit) rateCheck(opts.limit || 'post', ip);
+    const ctx = { req, res, url, params, ip, secure, body: {}, raw: null, auth: null };
+    const write = WRITE_METHODS.has(method);
+
+    if (opts.auth) {
+      if (write && !sameOrigin(req, secure)) {
+        warn(`[csrf] blocked ${method} ${pathname}: Origin/Referer doesn't match this site${trustProxy ? '' : ' (behind a proxy? set TRUST_PROXY=1)'}`);
+        throw new HttpError(403, 'csrf', 'This request was blocked because it didn’t come from this site.');
+      }
+      if (opts.auth === 'session') {
+        const auth = authenticate(req, secure);
+        if (!auth || auth.expired) {
+          if (auth && auth.expired) sessions.clearCookie(ctx);
+          throw new HttpError(401, 'unauthorized', auth && auth.expired ? 'Your session ended. Please sign in again.' : 'Please sign in.');
+        }
+        if (opts.role === 'owner' && auth.admin.role !== 'owner') {
+          throw new HttpError(403, 'forbidden', 'Only the store owner can do this.');
+        }
+        if (write && !authLib.safeEqual(String(req.headers['x-csrf-token'] || ''), auth.session.csrf_token)) {
+          throw new HttpError(403, 'csrf', 'Security token missing or out of date. Reload the page and try again.');
+        }
+        ctx.auth = auth;
+      }
+    }
+
+    if (write) {
+      if (!opts.auth && !opts.noRateLimit) rateCheck(opts.limit || 'post', ip);
       ctx.raw = await readBody(req);
-      if (!opts.raw) ctx.body = parseJson(ctx.raw);
+      if (!opts.raw) {
+        if (ctx.raw.length && !isJsonContentType(req.headers['content-type'])) {
+          throw new HttpError(415, 'unsupported_media_type', 'Send JSON with the header Content-Type: application/json.');
+        }
+        ctx.body = parseJson(ctx.raw);
+      }
     }
     await handler(ctx);
   }
@@ -1091,8 +754,9 @@ function createServer(options = {}) {
 
   function cacheControlFor(ext, rel) {
     if (ext === '.html') return 'no-cache';
+    // Scripts, styles and artwork change with every edit: always revalidate (the ETag makes that a cheap 304).
     if (rel.startsWith('/brand/') || ['.js', '.mjs', '.css', '.svg', '.json', '.map', '.webmanifest'].includes(ext)) {
-      return 'public, max-age=300';
+      return 'no-cache';
     }
     if (['.txt', '.xml'].includes(ext)) return 'public, max-age=3600';
     return 'public, max-age=86400';
@@ -1135,6 +799,8 @@ function createServer(options = {}) {
     });
   }
 
+  const ADMIN_PAGE_HEADERS = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
+
   async function serveStatic(req, res, pathname) {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       return sendText(req, res, 405, 'Method not allowed', { Allow: 'GET, HEAD' });
@@ -1147,10 +813,7 @@ function createServer(options = {}) {
     }
     if (rel.includes('\0') || rel.includes('\\')) return sendText(req, res, 404, 'Not found');
     if (rel === '/admin' || rel === '/admin/') {
-      return sendFile(req, res, path.join(publicDir, 'admin.html'), '/admin.html', {
-        'Cache-Control': 'no-store',
-        'X-Robots-Tag': 'noindex, nofollow',
-      });
+      return sendFile(req, res, path.join(publicDir, 'admin.html'), '/admin.html', ADMIN_PAGE_HEADERS);
     }
     const segments = rel.split('/').filter(Boolean);
     // Block traversal and dotfiles (.env, .git, ...).
@@ -1159,11 +822,12 @@ function createServer(options = {}) {
     if (!ext) return sendFile(req, res, path.join(publicDir, 'index.html'), '/index.html');
     const file = path.resolve(publicDir, ...segments);
     if (!file.startsWith(publicDir + path.sep)) return sendText(req, res, 404, 'Not found');
-    const extra = rel === '/admin.html' ? { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } : null;
-    return sendFile(req, res, file, rel, extra);
+    return sendFile(req, res, file, rel, rel === '/admin.html' ? ADMIN_PAGE_HEADERS : null);
   }
 
   /* ---------------- request entry point ---------------- */
+
+  const isAdminPath = (p) => p === '/admin' || p === '/admin/' || p === '/admin.html' || p.startsWith('/api/');
 
   async function handle(req, res) {
     const started = process.hrtime.bigint();
@@ -1172,11 +836,6 @@ function createServer(options = {}) {
       const ms = Number(process.hrtime.bigint() - started) / 1e6;
       log(`${req.method} ${logPath} ${res.statusCode} ${ms.toFixed(1)}ms`);
     });
-    res.setHeader('Content-Security-Policy', CSP);
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-    res.setHeader('Permissions-Policy', PERMISSIONS_POLICY);
 
     let url;
     try {
@@ -1184,10 +843,33 @@ function createServer(options = {}) {
     } catch {
       return sendText(req, res, 400, 'Bad request');
     }
-    logPath = url.pathname.slice(0, 200); // never log the query string (it can hold access keys)
+    logPath = url.pathname.slice(0, 200); // path only: query strings can hold access keys
+    const secure = isSecure(req);
+
+    if (forceHttps && !secure && url.pathname !== '/api/health') {
+      const host = String(req.headers.host || '');
+      if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return sendText(req, res, 400, 'Bad request');
+      res.writeHead(req.method === 'GET' || req.method === 'HEAD' ? 301 : 308, {
+        Location: `https://${host}${url.pathname}${url.search}`,
+        'Cache-Control': 'no-store',
+      });
+      return res.end();
+    }
+
+    const adminish = isAdminPath(url.pathname);
+    res.setHeader('Content-Security-Policy', adminish ? ADMIN_CSP : STORE_CSP);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', adminish ? 'DENY' : 'SAMEORIGIN');
+    res.setHeader('Permissions-Policy', PERMISSIONS_POLICY);
+    // Storefront pages keep popups opened by Razorpay Checkout (bank/wallet windows) connected.
+    res.setHeader('Cross-Origin-Opener-Policy', adminish ? 'same-origin' : 'same-origin-allow-popups');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    if (forceHttps && secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+
     const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
     try {
-      if (isApi) await handleApi(req, res, url, clientIp(req));
+      if (isApi) await handleApi(req, res, url, clientIp(req), secure);
       else await serveStatic(req, res, url.pathname);
     } catch (err) {
       if (res.headersSent) {
@@ -1195,15 +877,11 @@ function createServer(options = {}) {
         return;
       }
       if (err instanceof HttpError) {
-        if (isApi) {
-          return sendJson(res, err.status, { error: err.code, message: err.message, ...(err.extra || {}) }, err.headers);
-        }
+        if (isApi) return sendJson(res, err.status, { error: err.code, message: err.message, ...(err.extra || {}) }, err.headers);
         return sendText(req, res, err.status, err.message, err.headers);
       }
-      console.error(`[error] ${req.method} ${logPath}:`, err);
-      if (isApi) {
-        return sendJson(res, 500, { error: 'server_error', message: 'Something went wrong on our side. Please try again.' });
-      }
+      console.error(`[error] ${req.method} ${logPath}: ${err && err.stack ? err.stack : err}`);
+      if (isApi) return sendJson(res, 500, { error: 'server_error', message: 'Something went wrong on our side. Please try again.' });
       return sendText(req, res, 500, 'Server error');
     }
   }
@@ -1221,18 +899,27 @@ function createServer(options = {}) {
     if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
     else socket.destroy();
   });
+  server.on('close', () => {
+    backups.stop();
+    db.close();
+  });
 
+  server.store = { db, repo, backups };
   server.storeInfo = {
     publicDir,
     catalogDir,
     dataDir,
-    adminEnabled: Boolean(adminToken),
+    backupDir,
+    production: prod,
     razorpay: rzp.enabled,
     webhook: Boolean(rzp.webhookSecret),
     keyMode: rzp.keyId.startsWith('rzp_live_') ? 'live' : rzp.keyId.startsWith('rzp_test_') ? 'test' : rzp.keyId ? 'unknown' : null,
     trustProxy,
-    adminTokenShort: Boolean(adminToken) && adminToken.length < 16,
-    config: () => catalog.config(),
+    forceHttps,
+    imported: store.imported,
+    keyNeedsRotation: store.keyStatus.needsRotation,
+    setupPending: () => Boolean(setup.state.hash) && repo.countAdmins() === 0,
+    demo: () => demoActive(getConfig()),
   };
   return server;
 }
@@ -1241,38 +928,73 @@ function createServer(options = {}) {
 
 function main() {
   loadEnvFile(path.join(__dirname, '.env'));
+  try {
+    ensureDataKey(process.env, { rootDir: __dirname, envFile: path.join(__dirname, '.env') });
+  } catch (err) {
+    console.error(`\n[startup] ${err.message}\n`);
+    process.exit(1);
+  }
   const portEnv = process.env.PORT;
   const port = portEnv !== undefined && portEnv !== '' ? Number(portEnv) : 3000;
-  const server = createServer();
+  let server;
+  try {
+    server = createServer();
+  } catch (err) {
+    console.error(`\n[startup] ${err.message}\n`);
+    process.exit(1);
+  }
   const info = server.storeInfo;
+  const loud = (msg) => console.warn(`\n${'!'.repeat(72)}\n  ${msg}\n${'!'.repeat(72)}`);
+
   server.listen(port, process.env.HOST || undefined, () => {
     const addr = server.address();
-    console.log(`GULLY POP store running on http://localhost:${addr.port}`);
-    let demo = false;
-    try {
-      demo = info.config().demo === true;
-    } catch (err) {
-      console.warn(`[startup] config.json could not be read: ${err.message}`);
-    }
-    const mode = info.razorpay ? `Razorpay (${info.keyMode} keys)` : demo ? 'demo (simulated payments)' : 'cash on delivery only';
+    console.log(`GULLY POP store running on http://localhost:${addr.port}${info.production ? ' (production)' : ''}`);
+    const mode = info.razorpay ? `Razorpay (${info.keyMode} keys)` : info.demo() ? 'demo (simulated payments)' : 'cash on delivery only';
     console.log(`  payments: ${mode}`);
-    console.log(`  admin:    ${info.adminEnabled ? '/admin' : 'disabled (set ADMIN_TOKEN)'}`);
+    console.log(`  admin:    /admin${info.setupPending() ? ' (first-run setup pending, see the setup code above)' : ''}`);
     console.log(`  data:     ${info.dataDir}`);
-    if (info.razorpay && !info.webhook) console.warn('  warning: RAZORPAY_WEBHOOK_SECRET is not set; payments only confirm via the browser.');
-    if (info.razorpay && demo) console.warn('  warning: config.json has demo=true while Razorpay keys are set.');
-    if (info.adminTokenShort) console.warn('  warning: ADMIN_TOKEN is short; use 32+ random characters.');
+    console.log(`  backups:  ${info.backupDir}`);
+    if (info.keyNeedsRotation) console.warn('  note: some data still uses DATA_KEY_OLD. Run `npm run rotate-key` to finish the rotation.');
+    if (info.production) {
+      if (!info.razorpay) loud('RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET are not set: online payments are OFF (cash on delivery still works).');
+      if (info.razorpay && !info.webhook) loud('RAZORPAY_WEBHOOK_SECRET is not set: payments only confirm if the customer returns to the site.');
+      if (info.keyMode === 'test') loud('Razorpay TEST keys are configured in production. Switch to live keys before taking real orders.');
+      if (!info.trustProxy) console.warn('  note: TRUST_PROXY is not set. Behind Render/Railway/nginx set TRUST_PROXY=1, or admin sign-in will be blocked.');
+      if (!info.forceHttps) console.warn('  note: FORCE_HTTPS is off. Set FORCE_HTTPS=1 unless your proxy already redirects to HTTPS.');
+    } else {
+      if (info.razorpay && info.demo()) console.warn('  warning: demo mode is on while Razorpay keys are set (Razorpay wins).');
+    }
   });
+
   let closing = false;
   const shutdown = (signal) => {
     if (closing) return;
     closing = true;
     console.log(`${signal} received, shutting down`);
-    server.close(() => process.exit(0));
+    server.close(() => process.exit(0)); // 'close' stops backups and closes the database
     if (server.closeIdleConnections) server.closeIdleConnections();
-    setTimeout(() => process.exit(0), 5000).unref();
+    setTimeout(() => {
+      try {
+        server.store.db.close();
+      } catch {
+        /* already closed */
+      }
+      process.exit(0);
+    }, 5000).unref();
   };
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT', () => shutdown('SIGINT'));
+  const crash = (kind) => (err) => {
+    console.error(`[fatal] ${kind}: ${err && err.stack ? err.stack : err}`);
+    try {
+      server.store.db.close();
+    } catch {
+      /* ignore */
+    }
+    process.exit(1); // the host (systemd / Render / Railway) restarts the process
+  };
+  process.on('uncaughtException', crash('uncaught exception'));
+  process.on('unhandledRejection', crash('unhandled rejection'));
 }
 
 if (require.main === module) main();

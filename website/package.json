@@ -1,15 +1,22 @@
 {
   "name": "gully-pop-store",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "GULLY POP online store: zero-dependency Node.js server, storefront and admin.",
+  "description": "GULLY POP online store: zero-dependency Node.js server (built-in SQLite), storefront and admin.",
   "type": "commonjs",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test test/"
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/",
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
+    "gen-key": "node scripts/gen-key.js",
+    "rotate-key": "node --disable-warning=ExperimentalWarning scripts/rotate-key.js",
+    "admin:create": "node --disable-warning=ExperimentalWarning scripts/admin.js create",
+    "admin:reset-password": "node --disable-warning=ExperimentalWarning scripts/admin.js reset-password",
+    "catalog:import": "node --disable-warning=ExperimentalWarning scripts/catalog-import.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13"
   }
 }

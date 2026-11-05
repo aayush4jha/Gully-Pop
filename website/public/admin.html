@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
   <title>GULLY POP Admin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800;900&family=Bungee&family=Silkscreen:wght@400;700&display=swap">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/admin.css">
   <script src="/js/admin.js" defer></script>
 </head>
@@ -16,33 +17,85 @@
   <header class="topbar">
     <div class="brand">GULLY POP <span class="brand-tag">ADMIN</span></div>
     <div class="top-actions" id="top-actions" hidden>
+      <span class="who" id="who"></span>
       <button type="button" class="btn btn--small" id="refresh-btn">Refresh</button>
-      <button type="button" class="btn btn--small btn--ghost" id="lock-btn">Lock</button>
+      <button type="button" class="btn btn--small btn--ghost" id="logout-btn">Sign out</button>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="card lock" id="lock-screen" hidden>
-      <h1 class="lock-title">Back office</h1>
-      <p class="muted">Enter the admin token (the <code>ADMIN_TOKEN</code> set on the server). It's kept only for this browser tab.</p>
-      <form id="lock-form" autocomplete="off">
-        <label class="label" for="token-input">Admin token</label>
-        <div class="lock-row">
-          <input class="input" id="token-input" type="password" required spellcheck="false" autocapitalize="off">
-          <button class="btn" type="submit" id="unlock-btn">Unlock</button>
-        </div>
-        <p class="form-msg" id="lock-msg" role="alert"></p>
-      </form>
+    <section class="screen" id="screen-loading">
+      <p class="empty">Loading&hellip;</p>
     </section>
 
-    <section id="app" hidden>
+    <!-- First run: no admin exists yet -->
+    <section class="card auth-card" id="screen-setup" hidden>
+      <h1 class="auth-title">Create the first admin account</h1>
+      <p class="muted">This store has no admin yet. The server printed a one-time <b>setup code</b> in its log when it started (valid for 60 minutes). Enter it below with your details. This account will be the store <b>owner</b>.</p>
+      <form id="setup-form" novalidate autocomplete="off">
+        <label class="label" for="setup-code">Setup code</label>
+        <input class="input input--code" id="setup-code" name="setupCode" required autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX">
+        <p class="err" data-err="setupCode"></p>
+        <div class="grid-2">
+          <div>
+            <label class="label" for="setup-name">Your name</label>
+            <input class="input" id="setup-name" name="name" required maxlength="60" autocomplete="name">
+            <p class="err" data-err="name"></p>
+          </div>
+          <div>
+            <label class="label" for="setup-email">Email</label>
+            <input class="input" id="setup-email" name="email" type="email" required autocomplete="username">
+            <p class="err" data-err="email"></p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="label" for="setup-password">Password</label>
+            <input class="input" id="setup-password" name="password" type="password" required autocomplete="new-password">
+            <p class="err" data-err="password"></p>
+          </div>
+          <div>
+            <label class="label" for="setup-confirm">Repeat password</label>
+            <input class="input" id="setup-confirm" name="confirmPassword" type="password" required autocomplete="new-password">
+            <p class="err" data-err="confirmPassword"></p>
+          </div>
+        </div>
+        <ul class="rules" id="setup-rules"></ul>
+        <button class="btn" type="submit">Create owner account</button>
+        <p class="form-msg" role="alert"></p>
+      </form>
+      <p class="muted small">Code expired or lost? Restart the server for a new one, or run <code>npm run admin:create</code> on the server.</p>
+    </section>
+
+    <!-- Sign in -->
+    <section class="card auth-card" id="screen-login" hidden>
+      <h1 class="auth-title">Sign in</h1>
+      <p class="notice" id="login-notice" hidden></p>
+      <form id="login-form" novalidate>
+        <label class="label" for="login-email">Email</label>
+        <input class="input" id="login-email" name="email" type="email" required autocomplete="username">
+        <label class="label" for="login-password">Password</label>
+        <input class="input" id="login-password" name="password" type="password" required autocomplete="current-password">
+        <button class="btn btn--block" type="submit">Sign in</button>
+        <p class="form-msg" role="alert"></p>
+      </form>
+      <p class="muted small">After 5 wrong passwords an account is locked for 15 minutes. Forgot your password? Someone with access to the server can run <code>npm run admin:reset-password</code>.</p>
+    </section>
+
+    <section id="screen-app" hidden>
       <div class="stats" id="stats" aria-live="polite"></div>
       <div class="status-chips" id="status-chips"></div>
 
-      <nav class="tabs" role="tablist" aria-label="Sections">
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
         <button type="button" role="tab" class="tab is-active" data-tab="orders" aria-selected="true">Orders</button>
+        <button type="button" role="tab" class="tab" data-tab="products" data-owner aria-selected="false">Products</button>
+        <button type="button" role="tab" class="tab" data-tab="coupons" data-owner aria-selected="false">Coupons</button>
+        <button type="button" role="tab" class="tab" data-tab="settings" data-owner aria-selected="false">Settings</button>
         <button type="button" role="tab" class="tab" data-tab="subscribers" aria-selected="false">Subscribers</button>
         <button type="button" role="tab" class="tab" data-tab="messages" aria-selected="false">Messages</button>
+        <button type="button" role="tab" class="tab" data-tab="account" aria-selected="false">Account</button>
+        <button type="button" role="tab" class="tab" data-tab="admins" data-owner aria-selected="false">Admins</button>
+        <button type="button" role="tab" class="tab" data-tab="audit" data-owner aria-selected="false">Audit log</button>
       </nav>
 
       <div class="panel" id="panel-orders" role="tabpanel">
@@ -52,7 +105,7 @@
             <option value="">All statuses</option>
           </select>
           <label class="sr-only" for="search-input">Search</label>
-          <input class="input input--grow" id="search-input" type="search" placeholder="Search order ID, name, phone, email">
+          <input class="input input--grow" id="search-input" type="search" placeholder="Order ID, exact phone, exact email or name">
           <button class="btn btn--small" type="submit">Search</button>
           <button class="btn btn--small btn--yellow" type="button" id="csv-btn">Export CSV</button>
         </form>
@@ -67,7 +120,12 @@
           </table>
           <p class="empty" id="orders-empty" hidden>No orders match.</p>
         </div>
+        <p class="muted small" id="orders-count"></p>
       </div>
+
+      <div class="panel" id="panel-products" role="tabpanel" hidden></div>
+      <div class="panel" id="panel-coupons" role="tabpanel" hidden></div>
+      <div class="panel" id="panel-settings" role="tabpanel" hidden></div>
 
       <div class="panel" id="panel-subscribers" role="tabpanel" hidden>
         <div class="toolbar">
@@ -87,6 +145,10 @@
         <div class="messages" id="messages-list"></div>
         <p class="empty" id="messages-empty" hidden>No messages yet.</p>
       </div>
+
+      <div class="panel" id="panel-account" role="tabpanel" hidden></div>
+      <div class="panel" id="panel-admins" role="tabpanel" hidden></div>
+      <div class="panel" id="panel-audit" role="tabpanel" hidden></div>
     </section>
   </main>
 

@@ -209,6 +209,9 @@ function applyCoupon(rawCode, subtotal, s, now) {
   if (!def) return invalid("That code doesn't look right. Check the spelling and try again.");
   const label = typeof def.label === 'string' ? def.label : null;
   if (def.active === false) return invalid('This code is no longer active.', label);
+  if (Number.isInteger(def.maxUses) && def.maxUses > 0 && (Number(def.usedCount) || 0) >= def.maxUses) {
+    return invalid('This code has been fully used.', label);
+  }
   if (def.expiresAt && Number.isFinite(Date.parse(def.expiresAt)) && Date.parse(def.expiresAt) < now) {
     return invalid('This code has expired.', label);
   }
