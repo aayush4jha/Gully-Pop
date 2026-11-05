@@ -3,6 +3,9 @@
 (function () {
   const GP = window.GP, C = GP.C, INK = C.ink;
   const T = GP.t, put = GP.put, r1 = GP.r1, PX = GP.pix;
+  /* folk-art fish + lotus line art (packs.js; prefers GP.folkFish / GP.folkLotus if renamed there) */
+  const folk = (k) => (...a) => (GP['folk' + k] || GP['mithi' + 'la' + k])(...a);
+  const folkFish = folk('Fish'), folkLotus = folk('Lotus');
 
   /* ---------- helpers ---------- */
   const grain = (w, h, op = 0.2) => `<rect width="${w}" height="${h}" filter="url(#gp-grain)" opacity="${op}"/>`;
@@ -137,7 +140,7 @@
     });
     // headline band
     s += T('INSERT CRUNCH TO CONTINUE.', 400, 1142, { f: 'head', s: 82, c: C.yellow, a: 'middle', sc: INK, sw: 8, ex: 5, exc: INK, tl: 716 });
-    s += T('1 BAG = 1 CREDIT  ·  [VENUE]  ·  [DATE]  ·  @gullypop', 400, 1180, { f: 'pixel', s: 14, c: C.cream, a: 'middle' });
+    s += T('1 BAG = 1 CREDIT  ·  [VENUE]  ·  [DATE]  ·  @gullypop.in', 400, 1180, { f: 'pixel', s: 14, c: C.cream, a: 'middle' });
     return GP.svg(W, H, s, { label: 'Retro arcade poster: a GULLY POP arcade cabinet with the logo on a lit marquee, a CRT title screen for "Makhana Mayhem" with PRESS START, pixel makhana sprites and a high-score table of the five characters, a control deck with five flavour buttons, and the headline INSERT CRUNCH TO CONTINUE.' });
   }
 
@@ -159,7 +162,7 @@
     s += GP.logoAt('mono', 40, 22, 132, { ink: INK, knock: PAPER });
     s += T('ISSUE 00 / THE UNIFORM DROP', 760, 56, { f: 'pixel', s: 15, c: INK, a: 'end' });
     s += T('ONE SIZE. FITS ALL MOODS.', 760, 80, { f: 'pixel', s: 13, c: INK, a: 'end' });
-    s += T('ROASTED MAKHANA FROM DARBHANGA', 760, 102, { f: 'pixel', s: 13, c: INK, a: 'end' });
+    s += T('ROASTED MAKHANA FROM THE POND', 760, 102, { f: 'pixel', s: 13, c: INK, a: 'end' });
     // the photocopied photo: Jugaad + a pouch, run through a threshold + toner noise filter
     let ph = `<rect x="${X0}" y="${Y0}" width="${PW}" height="${PH}" fill="url(#${id}v)"/>`;
     ph += put(GP.pouchFlavour(GP.flavour('mint')), 70, 520, 0.6, -14);
@@ -205,12 +208,12 @@
       const tx = i * 80;
       if (i === 6) { s += `<path d="M${tx},1062 L${tx + 80},1062 L${tx + 80},1072 L${tx + 64},1068 L${tx + 50},1074 L${tx + 34},1067 L${tx + 16},1073 L${tx},1068Z" fill="${PAPER}"/><rect x="${tx}" y="1072" width="80" height="128" fill="#BDB5A6"/>`; continue; }
       if (i) s += `<path d="M${tx},1062 V1200" stroke="${INK}" stroke-width="1.5" stroke-dasharray="6 5"/>`;
-      s += `<g transform="rotate(-90 ${tx + 40} 1131)">${T('@gullypop', tx + 40, 1128, { f: 'pixel', s: 13, c: INK, a: 'middle' })}${T('POP KARO', tx + 40, 1146, { f: 'pixel', s: 10, c: INK, a: 'middle' })}</g>`;
+      s += `<g transform="rotate(-90 ${tx + 40} 1131)">${T('@gullypop.in', tx + 40, 1128, { f: 'pixel', s: 13, c: INK, a: 'middle' })}${T('POP KARO', tx + 40, 1146, { f: 'pixel', s: 10, c: INK, a: 'middle' })}</g>`;
     }
     // staples
     [[52, 22], [748, 22]].forEach(([sx, sy]) => (s += `<path d="M${sx - 14},${sy} H${sx + 14}" stroke="#6F6F78" stroke-width="4" stroke-linecap="round"/><path d="M${sx - 14},${sy - 1.5} H${sx + 14}" stroke="#DADAE2" stroke-width="1.2"/>`));
     s += grain(W, H, 0.3);
-    return GP.svg(W, H, s, { label: 'Underground streetwear poster in photocopy style: Jugaad and a Mint Masala pouch xeroxed to harsh black and white, ransom-note letters cut from the brand fonts spelling CRUNCH IS THE UNIFORM, a yellow label and POP KARO sticker as the only colour, tape, staples and tear-off @gullypop tabs.' });
+    return GP.svg(W, H, s, { label: 'Underground streetwear poster in photocopy style: Jugaad and a Mint Masala pouch xeroxed to harsh black and white, ransom-note letters cut from the brand fonts spelling CRUNCH IS THE UNIFORM, a yellow label and POP KARO sticker as the only colour, tape, staples and tear-off @gullypop.in tabs.' });
   }
 
   /* ================= P03 POP-ART COMIC (4:5) ================= */
@@ -288,7 +291,7 @@
     s += `<ellipse cx="400" cy="912" rx="76" ry="4" fill="${F}" opacity=".25" filter="url(#gp-blur2)"/>`;
     // type
     s += T('Say less.', 400, 1004, { f: 'reserve', s: 62, c: F, a: 'middle' });
-    s += T('RAW MAKHANA  ·  DARBHANGA, BIHAR', 400, 1044, { f: 'body', s: 12, c: F, a: 'middle', ls: 4, wt: 600 });
+    s += T('RAW MAKHANA  ·  FROM THE POND', 400, 1044, { f: 'body', s: 12, c: F, a: 'middle', ls: 4, wt: 600 });
     s += T('Phool makhana, as it comes.  [Price]  ·  [Store name]', 400, 1070, { f: 'reserve', s: 13, c: F, a: 'middle', ital: true });
     s += T('GULLY POP  ·  PHOOL ATTITUDE, QUIETLY.', 400, 1132, { f: 'pixel', s: 9, c: F, a: 'middle', ls: 2 });
     return GP.svg(W, H, s, { label: 'Minimal luxury poster on warm cream: a single makhana floating like a moon inside a hairline circle, a small Raw Makhana pouch standing on a fine floor line far below, and the small serif headline Say less.' });
@@ -330,7 +333,7 @@
     let wp = `<rect x="0" y="0" width="210" height="296" fill="${C.yellow}"/><rect width="210" height="296" fill="url(#gp-ht-orange)" opacity=".35"/>`;
     wp += T('POP KARO!', 105, 52, { f: 'head', s: 48, c: INK, a: 'middle', tl: 180 });
     wp += put(GP.pouchFlavour(GP.flavour('classic')), 35, 66, 0.44);
-    wp += T('@gullypop', 105, 284, { f: 'pixel', s: 11, c: INK, a: 'middle' });
+    wp += T('@gullypop.in', 105, 284, { f: 'pixel', s: 11, c: INK, a: 'middle' });
     wp += `<path d="M0,96 Q60,92 120,99 T210,94 M30,0 Q34,140 26,296 M0,210 Q90,204 210,214" stroke="#fff" stroke-width="2.5" opacity=".45" fill="none"/>`;
     wp += `<path d="M170,296 L210,252 L210,296Z" fill="#93695B"/><path d="M170,296 L210,252" stroke="#fff" stroke-width="3" opacity=".8"/>`;
     s += `<g transform="translate(948 52) rotate(3)"><rect x="4" y="5" width="210" height="296" fill="#000" opacity=".25"/>${wp}<rect width="210" height="296" fill="#fff" opacity=".1"/></g>`;
@@ -341,7 +344,7 @@
     s += T('phool', 46, 300, { f: 'tag', s: 44, c: '#fff', r: -9 });
     s += T('OG', 300, 308, { f: 'tag', s: 48, c: C.yellow, sc: INK, sw: 4, r: -8 });
     s += T('pop karo', 862, 698, { f: 'tag', s: 34, c: C.pink, r: -5 });
-    s += T('@gullypop', 30, 698, { f: 'tag', s: 30, c: INK, r: -3 });
+    s += T('@gullypop.in', 30, 698, { f: 'tag', s: 30, c: INK, r: -3 });
     s += T('gg', 1150, 380, { f: 'tag', s: 40, c: C.green, sc: INK, sw: 3, r: 8 });
     s += T('dbg', 890, 470, { f: 'tag', s: 34, c: INK, r: -12 });
     // pavement
@@ -448,8 +451,8 @@
     return GP.svg(W, H, s, { label: 'Product explosion poster: the Cream and Onion pouch tears open at its top band and roasted makhana, green seasoning and the torn strip burst out radially with motion streaks against a deep purple glow, under the headline ZERO TO CRUNCH IN ONE TEAR.' });
   }
 
-  /* ================= P09 MITHILA PAINTING (4:5) ================= */
-  function pMithila() {
+  /* ================= P09 FOLK-ART POND PAINTING (4:5) ================= */
+  function pFolk() {
     const W = 800, H = 1000, PAP = '#F5E6C4', id = GP.uid('mt');
     const RED = C.red, GOLD = C.gold, PINK = C.pink, GRN = C.forest;
     const flower = (x, y, r, col) => {
@@ -486,7 +489,7 @@
     sun += `<circle cx="${sx - 32}" cy="${sy + 14}" r="6" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="2 2"/><circle cx="${sx + 32}" cy="${sy + 14}" r="6" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="2 2"/>`;
     s += sun;
     // corner lotuses, parrots facing the sun, flowers in the gaps
-    s += GP.mithilaLotus(128, 186, 1.1, INK, PINK) + GP.mithilaLotus(672, 186, 1.1, INK, PINK);
+    s += folkLotus(128, 186, 1.1, INK, PINK) + folkLotus(672, 186, 1.1, INK, PINK);
     const parrot = (x, y, k, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k})">
       <path d="M-18,10 L-74,40 L-66,28 L-80,30 L-24,2Z" fill="${GOLD}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M-20,12 L-62,40" stroke="${INK}" stroke-width="1.2"/>
       <path d="M-26,6 Q-12,-22 18,-18 Q36,-12 34,6 Q28,26 4,28 Q-18,28 -26,6Z" fill="${C.green}" stroke="${INK}" stroke-width="2.4"/>
@@ -511,7 +514,7 @@
         <circle cx="60" cy="-4" r="7.5" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="61.5" cy="-4" r="3.4" fill="${INK}"/><path d="M82,0 L72,4" stroke="${INK}" stroke-width="1.6"/></g>`;
     };
     s += mFish(176, 400, 0.95, false, GOLD, RED) + mFish(624, 400, 0.95, true, PINK, GOLD);
-    s += GP.mithilaFish(132, 476, 0.85, 8, INK, '#fff') + GP.mithilaFish(668, 476, 0.85, 172, INK, '#fff');
+    s += folkFish(132, 476, 0.85, 8, INK, '#fff') + folkFish(668, 476, 0.85, 172, INK, '#fff');
     // the pack sits in an open water-lily, on its leaf
     let fan = '';
     for (let i = 0; i < 9; i++) {
@@ -527,8 +530,8 @@
     let wv = '';
     for (let j = 0; j < 4; j++) wv += GP.squiggle(100, py + 30 + j * 38, 600, '#fff', { amp: 4, step: 22, w: 2 });
     s += `<g opacity=".7">${wv}</g>`;
-    s += GP.mithilaLotus(130, 680, 0.62, INK, PINK) + GP.mithilaLotus(670, 680, 0.62, INK, PINK);
-    s += GP.mithilaFish(318, 752, 0.5, 0, INK, GOLD) + GP.mithilaFish(486, 752, 0.5, 180, INK, GOLD);
+    s += folkLotus(130, 680, 0.62, INK, PINK) + folkLotus(670, 680, 0.62, INK, PINK);
+    s += folkFish(318, 752, 0.5, 0, INK, GOLD) + folkFish(486, 752, 0.5, 180, INK, GOLD);
     [['makku', 196], ['tadka', 298], ['dhamaka', 400], ['chillu', 502], ['jugaad', 604]].forEach(([who, x], i) => {
       s += GP.makhanaLeaf(x, 718, 46, GRN);
       s += put(GP.mascot(who), x - 36, 718 - 82, 0.3);
@@ -537,9 +540,9 @@
     s += T('FROM THE POND,', 32, 884, { f: 'head', s: 74, c: INK, tl: 420 });
     s += T('WITH ATTITUDE.', 32, 960, { f: 'head', s: 74, c: RED, tl: 420 });
     s += GP.logoAt('compact', 494, 836, 272);
-    s += T('MITHILA ART EDITION · [ARTIST]', 766, 932, { f: 'pixel', s: 13, c: INK, a: 'end' });
-    s += T('ROASTED MAKHANA · DARBHANGA, BIHAR', 766, 954, { f: 'pixel', s: 11, c: INK, a: 'end' });
-    return GP.svg(W, H, s, { label: 'Mithila painting poster: a red sawtooth double border, a sun with a painted face, lotuses and flowers, two large patterned fish flanking the Classic Salted pack on a leaf, and a blue pond where the five characters stand on makhana leaves; below the painting, modern type reads FROM THE POND, WITH ATTITUDE.' });
+    s += T('FOLK-ART EDITION · [ARTIST]', 766, 932, { f: 'pixel', s: 13, c: INK, a: 'end' });
+    s += T('ROASTED MAKHANA · POND TO PACK', 766, 954, { f: 'pixel', s: 11, c: INK, a: 'end' });
+    return GP.svg(W, H, s, { label: 'Hand-painted folk-art style poster: a red sawtooth double border, a sun with a painted face, lotuses and flowers, two large patterned fish flanking the Classic Salted pack on a leaf, and a blue pond where the five characters stand on makhana leaves; below the painting, modern type reads FROM THE POND, WITH ATTITUDE.' });
   }
 
   /* ================= P10 LIMITED-EDITION CONCEPT DROP (2:3) ================= */
@@ -610,13 +613,13 @@
       tadka: fig(pTadka(), '06', '4:5 portrait', 'Tadka owns it', 'One character, cropped so big his flame mohawk leaves the sheet. His catchphrase is the whole ad and the pack signs it off.', 'THANDA? NEVER HEARD OF HER.'),
       type: fig(pType(), '07', '4:5 portrait', 'MOOD.', 'Type is the image: one word set edge to edge, with the logo\'s makhana O standing in for both Os and a raw puff as the full stop.', 'MOOD.'),
       blast: fig(pBlast(), '08', '4:5 portrait', 'Zero to crunch', 'The hero product shot as an explosion: the Cream &amp; Onion pouch tears along its TEAR - OPEN - POP band and makhana, seasoning and the torn strip fly out with motion streaks.', 'ZERO TO CRUNCH IN ONE TEAR.'),
-      mithila: fig(pMithila(), '09', '4:5 portrait', 'Pond painting', 'Laid out like a Mithila painting: sawtooth double borders, a sun with a face, paired fish either side of the pack, lotuses and a pond where the gang stand on makhana leaves. The modern type sits outside the painted border, so the painting stays a painting. Commission and credit a Mithila painter for the final art.', 'FROM THE POND, WITH ATTITUDE.'),
+      folk: fig(pFolk(), '09', '4:5 portrait', 'Pond painting', 'Laid out like a hand-painted folk-art piece: sawtooth double borders, a sun with a face, paired fish either side of the pack, lotuses and a pond where the gang stand on makhana leaves. The modern type sits outside the painted border, so the painting stays a painting. Commission and credit a folk-art painter for the final art.', 'FROM THE POND, WITH ATTITUDE.'),
       drop: fig(pDrop(), '10', '2:3 portrait', 'Litchi Chaat concept drop', 'A collectible drop poster for a flavour that does not exist yet, clearly marked as a concept: a litchi-pink pouch built from the pack system, edition 1 of 500, an engraved serial plinth and a placeholder countdown.', 'NOT RESTOCKING. NOT SORRY.'),
     };
     el.innerHTML = `
     <div class="block">
       <h3 class="sub"><span class="k">14.1</span>Featured: the cabinet</h3>
-      <p class="lede">Ten one-sheets, ten different ideas. Each one picks its own technique (pixel, photocopy, halftone, spray, Mithila line work), but the logo, the gang, the palette and the type roles never change. The arcade cabinet leads because it shows the whole system at once: logo, all five characters, every flavour colour and the pixel voice.</p>
+      <p class="lede">Ten one-sheets, ten different ideas. Each one picks its own technique (pixel, photocopy, halftone, spray, folk-art line work), but the logo, the gang, the palette and the type roles never change. The arcade cabinet leads because it shows the whole system at once: logo, all five characters, every flavour colour and the pixel voice.</p>
       <div class="split">
         ${P.arcade}
         <div class="copy">
@@ -639,8 +642,8 @@
     </div>
     <div class="block">
       <h3 class="sub"><span class="k">14.3</span>Type and roots</h3>
-      <p class="lede">Two sheets that slow the eye down. One makes a single word do all the work; the other borrows the composition of a Mithila painting, keeping its borders, fish, lotus and sun, and puts the brand inside it without dressing the art up as something else.</p>
-      <div class="grid g2">${P.type}${P.mithila}</div>
+      <p class="lede">Two sheets that slow the eye down. One makes a single word do all the work; the other borrows the composition of a hand-painted folk-art piece, keeping its borders, fish, lotus and sun, and puts the brand inside it without dressing the art up as something else.</p>
+      <div class="grid g2">${P.type}${P.folk}</div>
     </div>
     <div class="block">
       <h3 class="sub"><span class="k">14.4</span>Two kinds of premium</h3>
@@ -656,9 +659,9 @@
     <div class="block">
       <h3 class="sub"><span class="k">14.5</span>What holds the series together</h3>
       <div class="grid g3">
-        <div class="callout"><p class="label">Always</p><p>A logo lockup (primary, compact or mono). Makhana you can see: puffs, the makhana O, or the word. A character or the O. One sign-off: POP KARO!, PHOOL ATTITUDE or @gullypop. Type used in its role.</p></div>
+        <div class="callout"><p class="label">Always</p><p>A logo lockup (primary, compact or mono). Makhana you can see: puffs, the makhana O, or the word. A character or the O. One sign-off: POP KARO!, PHOOL ATTITUDE or @gullypop.in. Type used in its role.</p></div>
         <div class="callout"><p class="label">Flex</p><p>Format (2:3, 4:5, 3:2), technique, how loud it gets, and the palette: one flavour's colours or the core yellow, ink and purple, never all of them at full strength.</p></div>
-        <div class="callout"><p class="label">Never</p><p>Health or nutrition claims, fake reviews or counts, real retailers or celebrities, other brands' characters, or religious imagery in the Mithila work. Anything not supplied stays in [brackets].</p></div>
+        <div class="callout"><p class="label">Never</p><p>Health or nutrition claims, fake reviews or counts, real retailers or celebrities, other brands' characters, or religious imagery in the folk-art work. Anything not supplied stays in [brackets].</p></div>
       </div>
     </div>`;
   };

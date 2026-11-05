@@ -50,7 +50,7 @@
     s += GP.logoAt('primary', 92, 46, 136, { ...logoCols, spark: false });
     // number tag + origin stamp
     s += `<g transform="rotate(-9 44 70)"><rect x="12" y="56" width="66" height="28" rx="4" fill="${INK}"/>${GP.pix('NO.' + fl.no, 45, 63, 2, fl.hi, { a: 'middle' })}</g>`;
-    s += `<g transform="rotate(12 282 84)"><circle cx="282" cy="84" r="29" fill="${fl.hi}" stroke="${INK}" stroke-width="3.5"/>${GP.ring(282, 84, 21, 'DARBHANGA • BIHAR • ', { s: 6.6, c: INK, ls: 1.1 })}${GP.icon('lotus', 282 - 11, 84 - 8, 2, { '#': fl.id === 'classic' ? C.orange : fl.bg === INK ? C.yellow : fl.shade })}</g>`;
+    s += `<g transform="rotate(12 282 84)"><circle cx="282" cy="84" r="29" fill="${fl.hi}" stroke="${INK}" stroke-width="3.5"/>${GP.ring(282, 84, 21, 'PHOOL • MAKHANA • ', { s: 6.6, c: INK, ls: 1.1 })}${GP.icon('lotus', 282 - 11, 84 - 8, 2, { '#': fl.id === 'classic' ? C.orange : fl.bg === INK ? C.yellow : fl.shade })}</g>`;
     // flavour name
     const a = fit(fl.l1, 284, 66), b = fit(fl.l2, 284, 66);
     const nameO = { f: 'head', c: fl.hi, a: 'middle', sc: INK, sw: 7, ex: 6, exc: INK };
@@ -84,7 +84,7 @@
     let y = 136;
     s += GP.t("WHAT'S IN THE BAG?", 16, y, { f: 'head', s: 17, c: INK, w: 75 });
     GP.wrap(fl.desc, 40).forEach((l, i) => (s += GP.t(l, 16, y + 15 + i * 11.5, { f: 'body', s: 9, c: INK })));
-    s += GP.t('Makhana from Darbhanga, Bihar.', 16, y + 15 + GP.wrap(fl.desc, 40).length * 11.5 + 2, { f: 'body', s: 9, c: INK, wt: 700 });
+    s += GP.t('Phool makhana. Full attitude.', 16, y + 15 + GP.wrap(fl.desc, 40).length * 11.5 + 2, { f: 'body', s: 9, c: INK, wt: 700 });
     y = 214;
     s += GP.t('HOW TO POP', 16, y, { f: 'head', s: 17, c: INK, w: 75 });
     const steps = [['scissors', 'TEAR'], ['play', 'POUR'], ['heart', 'REPEAT']];
@@ -114,7 +114,7 @@
     const ry0 = 334;
     s += `<rect x="16" y="${ry0}" width="290" height="70" rx="4" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;
     const reg = [
-      'MFD. & MKTD. BY: [Manufacturer name & full address]',
+      'MANUFACTURED & PACKAGED AT: [Unit name & full address], Darbhanga, Bihar',
       'FSSAI LIC. NO.: [14-digit licence no.]   [FSSAI logo]',
       'BATCH NO.: [ ]   MFG. DATE: [ ]   BEST BEFORE: [ ]',
       'NET QTY.: [ ] g     MRP: ₹[ ] (incl. of all taxes)',
@@ -144,7 +144,7 @@
     s += `<g transform="rotate(-90 22 290)">${GP.t(fl.tag, 22, 293, { f: 'pixel', s: 8, c: fl.fg, a: 'middle' })}</g>`;
     s += `<g transform="rotate(-90 82 290)">${GP.t('PHOOL ATTITUDE', 82, 293, { f: 'pixel', s: 8, c: fl.fg, a: 'middle' })}</g>`;
     s += `<rect x="18" y="404" width="64" height="22" rx="4" fill="${INK}"/>` + GP.pix('NO.' + fl.no, 50, 410, 1.5, fl.hi, { a: 'middle' });
-    s += GP.t('@gullypop', 50, 444, { f: 'pixel', s: 7, c: fl.fg, a: 'middle' });
+    s += GP.t('@gullypop.in', 50, 444, { f: 'pixel', s: 7, c: fl.fg, a: 'middle' });
     return s;
   };
 
@@ -169,7 +169,7 @@
   /* ---------- RAW MAKHANA — premium line ---------- */
   const RAW = (GP.RAW = { cream: '#F5EDDC', forest: C.forest, deep: '#163A29', lotus: '#D9668F', ochre: '#C98B2B' });
 
-  /* Mithila-style double-line fish */
+  /* folk-art double-line fish */
   GP.mithilaFish = (x, y, s, rot, col = RAW.forest, fill = RAW.cream) => {
     let hatch = '';
     for (let i = 0; i < 6; i++) hatch += `<path d="M${14 + i * 7},-7 v14" stroke="${col}" stroke-width="1.1"/>`;
@@ -182,11 +182,13 @@
       <circle cx="56" cy="-1" r="3.4" fill="${fill}" stroke="${col}" stroke-width="1.4"/><circle cx="56.6" cy="-1" r="1.4" fill="${col}"/>
       <path d="M30,-14 Q36,-24 46,-14" fill="${fill}" stroke="${col}" stroke-width="1.6"/></g>`;
   };
-  /* Mithila lotus */
+  /* folk-art lotus */
   GP.mithilaLotus = (x, y, s, col = RAW.forest, petal = RAW.lotus) => {
     const pet = (a, len, w) => `<g transform="rotate(${a})"><path d="M0,0 Q${-w},${-len * 0.55} 0,${-len} Q${w},${-len * 0.55} 0,0Z" fill="${petal}" stroke="${col}" stroke-width="1.8"/><path d="M0,-4 Q${-w * 0.5},${-len * 0.5} 0,${-len * 0.82} Q${w * 0.5},${-len * 0.5} 0,-4Z" fill="none" stroke="${col}" stroke-width=".9"/></g>`;
     return `<g transform="translate(${x} ${y}) scale(${s})">${pet(-62, 34, 11)}${pet(62, 34, 11)}${pet(-32, 40, 12)}${pet(32, 40, 12)}${pet(0, 46, 13)}<path d="M-26,2 Q0,14 26,2" fill="none" stroke="${col}" stroke-width="2"/><path d="M0,6 V60" stroke="${col}" stroke-width="2.2"/></g>`;
   };
+  GP.folkFish = GP.mithilaFish;
+  GP.folkLotus = GP.mithilaLotus;
   /* giant makhana (Euryale ferox) lily pad */
   GP.makhanaLeaf = (x, y, r, col = RAW.forest) => {
     let veins = '';
@@ -220,7 +222,7 @@
     s += GP.mithilaFish(150, 392, 0.72, -8) + GP.mithilaFish(254, 398, 0.62, 188);
     const raw = { outline: 2, patch: '#7A5230' };
     s += GP.puff(196, 360, 14, { ...raw, seed: 41 }) + GP.puff(170, 372, 11, { ...raw, seed: 43 }) + GP.puff(214, 380, 10, { ...raw, seed: 47 });
-    s += GP.t('Sourced from Darbhanga, Bihar', 160, 418, { f: 'reserve', s: 11, c: F, a: 'middle' });
+    s += GP.t('Straight from the pond', 160, 418, { f: 'reserve', s: 11, c: F, a: 'middle' });
     s += `<rect x="208" y="436" width="96" height="14" rx="7" fill="${F}"/>${GP.pix('NET WT. XX G', 248, 440, 1, RAW.cream, { a: 'middle' })}<rect x="290" y="439" width="8" height="8" fill="none" stroke="${RAW.cream}" stroke-width="1" stroke-dasharray="1.5 1"/>`;
     return s;
   };
@@ -228,12 +230,12 @@
     const F = RAW.forest;
     let s = `<rect width="320" height="456" fill="${RAW.cream}"/><rect width="320" height="30" fill="${F}"/>`;
     s += mithilaBorder(14, 40, 292, 392, F);
-    s += GP.t('From the ponds', 34, 86, { f: 'reserve', s: 26, c: F }) + GP.t('of Mithila.', 34, 114, { f: 'reserve', s: 26, c: F });
-    const story = 'Makhana grows in the shallow ponds of north Bihar. The seeds are gathered from the pond bed, sun-dried and popped into the light, crunchy puffs you know. This is that puff, as it is: nothing added, nothing taken away. Season it, roast it, toss it in kheer, or eat it straight.';
+    s += GP.t('Straight from', 34, 86, { f: 'reserve', s: 26, c: F }) + GP.t('the pond.', 34, 114, { f: 'reserve', s: 26, c: F });
+    const story = 'Makhana grows in shallow freshwater ponds. The seeds are gathered from the pond bed, sun-dried and popped into the light, crunchy puffs you know. This is that puff, as it is: nothing added, nothing taken away. Season it, roast it, toss it in kheer, or eat it straight.';
     GP.wrap(story, 50).forEach((l, i) => (s += GP.t(l, 34, 136 + i * 13, { f: 'body', s: 9.4, c: F })));
     s += GP.mithilaFish(196, 106, 0.55, -6);
     s += `<rect x="34" y="232" width="252" height="52" fill="none" stroke="${F}" stroke-width="1.2" stroke-dasharray="4 3"/>${GP.t('INGREDIENTS: [Makhana / fox nuts — to be confirmed]', 42, 252, { f: 'body', s: 8, c: F, wt: 700 })}${GP.t('NUTRITION INFORMATION: [Panel to be supplied —', 42, 266, { f: 'body', s: 8, c: F })}${GP.t('lab-verified values per 100 g and per serve]', 42, 277, { f: 'body', s: 8, c: F })}`;
-    const reg = ['MFD. & MKTD. BY: [Name & address]', 'FSSAI LIC. NO.: [ ]   [FSSAI logo]', 'BATCH: [ ]  PACKED ON: [ ]  BEST BEFORE: [ ]', 'NET QTY.: [ ] g   MRP: ₹[ ] (incl. of all taxes)', 'CUSTOMER CARE: [ ]   STORE IN A COOL, DRY PLACE.'];
+    const reg = ['MANUFACTURED & PACKAGED AT:', '[Unit name & full address], Darbhanga, Bihar', 'FSSAI LIC. NO.: [ ]   [FSSAI logo]', 'BATCH: [ ]  PACKED ON: [ ]  BEST BEFORE: [ ]', 'NET QTY.: [ ] g   MRP: ₹[ ] (incl. of all taxes)', 'CUSTOMER CARE: [ ]   STORE IN A COOL, DRY PLACE.'];
     reg.forEach((l, i) => (s += GP.t(l, 34, 304 + i * 12, { f: 'body', s: 7.8, c: F, wt: i < 2 ? 700 : 500 })));
     s += GP.barcode(36, 380, 90, 22, 77);
     s += `<rect x="146" y="378" width="22" height="22" fill="none" stroke="${F}" stroke-width="1.3" stroke-dasharray="3 2"/>${GP.t('VEG MARK', 157, 410, { f: 'body', s: 5, c: F, a: 'middle' })}`;
@@ -245,8 +247,8 @@
     let s = `<rect width="100" height="456" fill="${F}"/>`;
     s += `<g transform="rotate(-90 50 240)">${GP.t('Raw Makhana', 50, 252, { f: 'reserve', s: 40, c: RAW.cream, a: 'middle' })}</g>`;
     s += GP.mithilaLotus(50, 70, 0.6, RAW.cream, RAW.lotus);
-    s += `<g transform="rotate(-90 86 240)">${GP.t('THE ORIGINAL BIHAR CRUNCH.', 86, 243, { f: 'pixel', s: 7, c: RAW.cream, a: 'middle', ls: 1 })}</g>`;
-    s += GP.t('DARBHANGA', 50, 410, { f: 'pixel', s: 8, c: RAW.cream, a: 'middle' }) + GP.t('BIHAR', 50, 422, { f: 'pixel', s: 8, c: RAW.cream, a: 'middle' });
+    s += `<g transform="rotate(-90 86 240)">${GP.t('THE ORIGINAL CRUNCH.', 86, 243, { f: 'pixel', s: 7, c: RAW.cream, a: 'middle', ls: 1 })}</g>`;
+    s += GP.t('PHOOL', 50, 410, { f: 'pixel', s: 8, c: RAW.cream, a: 'middle' }) + GP.t('MAKHANA', 50, 422, { f: 'pixel', s: 8, c: RAW.cream, a: 'middle' });
     return s;
   };
 })();

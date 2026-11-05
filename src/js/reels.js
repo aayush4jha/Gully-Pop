@@ -8,6 +8,8 @@
   const FL = {};
   GP.F.forEach((f) => (FL[f.id] = f));
   const RAWC = '#F5EDDC', SEED = '#2B1A10', CYAN = '#21E6FF';
+  // hand-painted folk-art fish + lotus (pure visuals, drawn by packs.js)
+  const folkFish = GP.folkFish, folkLotus = GP.folkLotus;
 
   /* ---------- type helpers ---------- */
   const fitS = (str, max, cap) => Math.min(cap, max / (str.length * K));
@@ -162,7 +164,7 @@
   /* end card in 360 x 640 space. The shared part is one <symbol> (accent = currentColor) reused by every reel;
      only the CTA pill is drawn per reel. Everything stays left of the action rail (x < 312) and above y 512. */
   const END_ID = 'rl-endcard';
-  const endSymbol = () => `<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>${HT_DEFS}<symbol id="${END_ID}" viewBox="0 0 ${W} ${H}">${rect(INK, W, H)}${rays(180, 200, 20, 'currentColor', 0.14)}${rect('url(#gp-ht-white)', W, H, 0, 0, ' opacity=".07"')}${GP.logoAt('primary', 50, 100, 260)}${shout('POP KARO!', 180, 362, 50, C.yellow, { tl: 262 })}${T('पॉप करो!', 180, 406, { f: 'desi', s: 30, c: 'currentColor', a: 'middle' })}${pix('@GULLYPOP', 180, 484, 2, C.cream, { a: 'middle' })}</symbol></defs></svg>`;
+  const endSymbol = () => `<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>${HT_DEFS}<symbol id="${END_ID}" viewBox="0 0 ${W} ${H}">${rect(INK, W, H)}${rays(180, 200, 20, 'currentColor', 0.14)}${rect('url(#gp-ht-white)', W, H, 0, 0, ' opacity=".07"')}${GP.logoAt('primary', 50, 100, 260)}${shout('POP KARO!', 180, 362, 50, C.yellow, { tl: 262 })}${T('पॉप करो!', 180, 406, { f: 'desi', s: 30, c: 'currentColor', a: 'middle' })}${pix('@GULLYPOP.IN', 180, 484, 2, C.cream, { a: 'middle' })}</symbol></defs></svg>`;
   function endCard(acc = C.yellow, cta = 'FOLLOW FOR MORE CRUNCH') {
     const p = Math.min(2, 226 / (cta.length * 6)), pw = GP.pixW(cta, p) + 34;
     return `<use href="#${END_ID}" width="${W}" height="${H}" style="color:${acc}"/><rect x="${r1(180 - pw / 2)}" y="430" width="${r1(pw)}" height="34" rx="17" fill="${acc}" stroke="#fff" stroke-width="3"/>` + pix(cta, 180, r1(447 - p * 3.5), r1(p), INK, { a: 'middle' });
@@ -191,7 +193,7 @@
     z += `<g transform="rotate(-4 ${x + 50} ${y0 - 16})"><rect x="${x}" y="${y0 - 30}" width="100" height="27" fill="${acc}" stroke="${INK}" stroke-width="3"/>${pix('REEL ' + no, x + 50, y0 - 23.5, 2, INK, { a: 'middle' })}</g>`;
     z += `<rect x="${W - 102}" y="${y0 - 28}" width="80" height="24" rx="12" fill="${INK}" stroke="${acc}" stroke-width="2"/>` + GP.icon('play', W - 92, y0 - 22, 1.8, { '#': acc }) + pix(o.dur || '0:15', W - 46, y0 - 22.3, 1.8, acc, { a: 'middle' });
     const fc = o.fc || C.cream;
-    z += wave(44, 591, 74, 16, 10, fc, +no, { env: () => 0.9 }) + pix('@GULLYPOP', 180, 584, 2, fc, { a: 'middle' }) + wave(242, 591, 74, 16, 10, fc, +no + 5, { env: () => 0.9 });
+    z += wave(44, 591, 74, 16, 10, fc, +no, { env: () => 0.9 }) + pix('@GULLYPOP.IN', 180, 585, 1.7, fc, { a: 'middle' }) + wave(242, 591, 74, 16, 10, fc, +no + 5, { env: () => 0.9 });
     return big(hero + z + (o.top || ''), o.label, o.bg);
   }
 
@@ -319,7 +321,7 @@
       <p class="lede">App UI covers the top ~14% and the bottom ~20% of a reel, plus an action rail on the right. All words live in the text-safe area between them. Pictures can bleed anywhere.</p>
       <div class="grid g3">
         ${phoneFig(safeBoard(), 'Safe zones', 'Top 270 px and bottom 384 px (on 1080 × 1920) are app UI: no text, no logo. The right rail (≈ 12% wide, lower half) stays clear of words too.')}
-        ${phoneFig(big(endCard(C.yellow) + ghost('#fff', 0.35), 'End card: GULLY POP logo, POP KARO!, पॉप करो!, a CTA pill and @gullypop on ink with yellow rays, shown under a faint app-UI ghost.'), 'End card', 'Every reel ends here. Logo, POP KARO!, Devanagari echo, one CTA pill that changes per reel, handle. All inside the safe area, held 1.5 to 2 seconds.')}
+        ${phoneFig(big(endCard(C.yellow) + ghost('#fff', 0.35), 'End card: GULLY POP logo, POP KARO!, पॉप करो!, a CTA pill and @gullypop.in on ink with yellow rays, shown under a faint app-UI ghost.'), 'End card', 'Every reel ends here. Logo, POP KARO!, Devanagari echo, one CTA pill that changes per reel, handle. All inside the safe area, held 1.5 to 2 seconds.')}
         <figure class="art"><div class="frame">${typeBoard()}</div><figcaption><b>Type scale</b>Sizes are font size as a share of frame height, drawn true to scale on a 360 × 640 frame. Two type styles per frame, max.</figcaption></figure>
       </div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Role</th><th>Font</th><th>Size (÷ frame height)</th><th>On 1080 × 1920</th><th>Rule</th></tr></thead><tbody>
@@ -345,23 +347,24 @@
     cv += GP.makhanaLeaf(46, 364, 60) + GP.makhanaLeaf(324, 350, 44) + GP.makhanaLeaf(180, 384, 124);
     cv += put(GP.pouchFlavour(FL.classic), 98, 134, 0.52);
     cv += GP.puff(30, 350, 14, { outline: 2.5, roast: true, seed: 3 }) + GP.puff(58, 360, 11, { outline: 2.5, roast: true, seed: 7 }) + GP.puff(330, 340, 12, { outline: 2.5, roast: true, seed: 9 });
-    cv += GP.icon('pin', 22, 34, 2.4, { '#': C.orange }) + pix('DARBHANGA, BIHAR', 44, 38, 1.8, INK);
-    const cover1 = cover('01', ['DARBHANGA', 'TO THE WORLD'], C.orange, cv, { dur: '0:30', hl: [1], label: 'Reel 1 cover: a Classic Salted pack rises like the sun over the makhana ponds at dawn, title DARBHANGA TO THE WORLD.' });
+    cv += GP.icon('pin', 22, 34, 2.4, { '#': C.orange }) + pix('MAKHANA POND, 5:42 AM', 44, 38, 1.8, INK);
+    const cover1 = cover('01', ['FROM THE POND', 'TO THE WORLD'], C.orange, cv, { dur: '0:30', hl: [1], label: 'Reel 1 cover: a Classic Salted pack rises like the sun over the makhana ponds at dawn, title FROM THE POND TO THE WORLD.' });
 
     const wat = grad([[0, '#2E6B4B'], [1, '#0E2C1D']]);
     let hk = wat.def + rect(wat.url, W, H) + `<ellipse cx="200" cy="250" rx="150" ry="34" fill="${C.gold}" opacity=".45" filter="url(#gp-blur12)"/>`;
     [40, 72, 104].forEach((r, i) => (hk += `<ellipse cx="244" cy="520" rx="${r}" ry="${r1(r * 0.32)}" fill="none" stroke="${C.cream}" stroke-width="2" opacity="${0.5 - i * 0.14}"/>`));
-    hk += GP.makhanaLeaf(70, 128, 58) + GP.makhanaLeaf(306, 170, 40) + GP.makhanaLeaf(70, 520, 84) + GP.makhanaLeaf(312, 470, 50) + GP.mithilaLotus(244, 520, 0.62, C.forest, C.pink);
+    hk += GP.makhanaLeaf(70, 128, 58) + GP.makhanaLeaf(306, 170, 40) + GP.makhanaLeaf(70, 520, 84) + GP.makhanaLeaf(312, 470, 50) + folkLotus(244, 520, 0.62, C.forest, C.pink);
     hk += rect('#000', W, 62) + rect('#000', W, 62, 0, 578);
     hk += hls(['THIS SNACK', 'STARTED', 'IN A POND.'], 180, 270, 56, { s: 52 });
-    hk += GP.icon('pin', 74, 414, 2.6, { '#': C.orange }) + pix('DARBHANGA, BIHAR', 100, 418, 2, C.cream);
-    const hook1 = hook(hk, 'Reel 1 first frame: dawn light on a makhana pond, letterboxed, with the line THIS SNACK STARTED IN A POND and a Darbhanga, Bihar pin.', null);
+    const pt = 'MAKHANA POND, 5:42 AM', px0 = r1(180 - (GP.pixW(pt, 1.8) + 26) / 2);
+    hk += GP.icon('pin', px0, 413, 2.6, { '#': C.orange }) + pix(pt, px0 + 26, 418, 1.8, C.cream);
+    const hook1 = hook(hk, 'Reel 1 first frame: dawn light on a makhana pond, letterboxed, with the line THIS SNACK STARTED IN A POND and a pin tag reading MAKHANA POND, 5:42 AM.', null);
 
     const s1 = grad([[0, C.yellow], [1, C.orange]]);
     const frames = [
       [thumb(s1.def + rect(s1.url, 180, 196) + rays(90, 196, 14, '#fff', 0.16) + `<circle cx="90" cy="196" r="56" fill="${C.cream}"/>` + rect(C.forest, 180, 124, 0, 196) + GP.makhanaLeaf(36, 230, 34) + GP.makhanaLeaf(150, 258, 28) + birds(122, 150, 0.7) + hls(['THIS SNACK', 'STARTED IN', 'A POND.'], 90, 82, 27, { s: 26 }), 'Dawn over the ponds with the line THIS SNACK STARTED IN A POND.'),
         '0:00–0:03', 'Slow push-in over the ponds at sunrise. Hook line on frame 1.'],
-      [thumb(rect(C.forest) + `<path d="M0,200 q45,-8 90,0 t90,0" fill="none" stroke="${C.cream}" stroke-width="2" opacity=".5"/>` + `<path d="M30,166 Q90,262 150,166Z" fill="#C99A50" stroke="${INK}" stroke-width="3"/><path d="M50,180 l14,24 M74,178 l12,36 M100,178 l-8,36 M124,180 l-14,26" stroke="${INK}" stroke-width="1.6" opacity=".45"/><ellipse cx="90" cy="166" rx="60" ry="14" fill="#E0B56A" stroke="${INK}" stroke-width="3"/>` + seeds(46, 152, 88, 14, 22, 5) + `<path d="M58,232v20M90,240v28M120,230v18" stroke="${C.cream}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>` + GP.icon('pin', 18, 60, 1.8, { '#': C.orange }) + pix('DARBHANGA, BIHAR', 36, 62, 1.4, C.cream) + hls(['FROM THE', 'POND BED.'], 90, 104, 24, { s: 24, c: C.yellow }), 'A woven basket lifts dark makhana seeds out of the pond water.'),
+      [thumb(rect(C.forest) + `<path d="M0,200 q45,-8 90,0 t90,0" fill="none" stroke="${C.cream}" stroke-width="2" opacity=".5"/>` + `<path d="M30,166 Q90,262 150,166Z" fill="#C99A50" stroke="${INK}" stroke-width="3"/><path d="M50,180 l14,24 M74,178 l12,36 M100,178 l-8,36 M124,180 l-14,26" stroke="${INK}" stroke-width="1.6" opacity=".45"/><ellipse cx="90" cy="166" rx="60" ry="14" fill="#E0B56A" stroke="${INK}" stroke-width="3"/>` + seeds(46, 152, 88, 14, 22, 5) + `<path d="M58,232v20M90,240v28M120,230v18" stroke="${C.cream}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>` + GP.icon('pin', 18, 60, 1.8, { '#': C.orange }) + pix('MAKHANA POND', 36, 62, 1.4, C.cream) + hls(['FROM THE', 'POND BED.'], 90, 104, 24, { s: 24, c: C.yellow }), 'A woven basket lifts dark makhana seeds out of the pond water.'),
         '0:03–0:07', 'Close-up: seeds lifted from the pond in a woven basket, water streaming off. Pin super.'],
       [thumb(rect('#D9B77A') + `<path d="${Array.from({ length: 27 }, (_, i) => `M0,${i * 12}H180`).join('')}${Array.from({ length: 15 }, (_, i) => `M${i * 12},0V320`).join('')}" stroke="#B88F4E" stroke-width="1.4"/>` + seeds(10, 60, 160, 240, 46, 9) + `<circle cx="150" cy="34" r="18" fill="${C.yellow}" stroke="${INK}" stroke-width="3"/>` + rays(150, 34, 12, C.yellow, 0.5, 60) + hl('SUN-DRIED.', 90, 160, { s: 40, c: C.yellow, sw: 7 }), 'Top-down: makhana seeds drying on a woven mat in the sun.'),
         '0:07–0:11', 'Top-down timelapse of seeds drying on a mat. Shadows sweep across.'],
@@ -369,19 +372,19 @@
         '0:11–0:13', 'Beat drop. The seed pops into a puff: comic POP! burst cut on the kick.'],
       [thumb(rect(C.forest) + dissolve(0, 0, 180, 320, 15, C.orange, 11, 'r') + hls(['ROASTED.', 'SEASONED.', 'LOUD.'], 90, 74, 28, { s: 27, c: C.yellow }) + GP.puff(40, 176, 22, { outline: 2.5, roast: true, dust: FL.peri.dust, seed: 1 }) + GP.puff(104, 198, 20, { outline: 2.5, roast: true, dust: FL.cheese.dust, seed: 2 }) + GP.puff(148, 158, 17, { outline: 2.5, roast: true, dust: FL.cream.dust, seed: 3 }) + GP.puff(60, 240, 18, { outline: 2.5, roast: true, dust: FL.mint.dust, seed: 4 }) + GP.puff(132, 244, 19, { outline: 2.5, roast: true, seed: 5 }), 'Pond green dissolves into orange pixels as roasted puffs tumble in five seasonings.'),
         '0:13–0:20', 'Pixel dissolve from pond to kitchen. Puffs tumble through five seasonings, one per beat.'],
-      [thumb(rect(C.purple) + rays(90, 170, 16, C.violet, 0.5) + miniPack(FL.classic, 42, 92, 0.3) + `<path d="M24,248 Q90,214 156,248" fill="none" stroke="${C.cream}" stroke-width="2.5" stroke-dasharray="4 5"/>` + GP.icon('pin', 12, 240, 2, { '#': C.orange }) + globe(160, 250, 11) + hls(['FROM THE GULLY.', 'TO THE WORLD.'], 90, 62, 24, { s: 22, c: C.yellow }), 'The Classic Salted pack rises with a dotted route from a Darbhanga pin to a globe.'),
+      [thumb(rect(C.purple) + rays(90, 170, 16, C.violet, 0.5) + miniPack(FL.classic, 42, 92, 0.3) + `<path d="M24,248 Q90,214 156,248" fill="none" stroke="${C.cream}" stroke-width="2.5" stroke-dasharray="4 5"/>` + GP.icon('pin', 12, 240, 2, { '#': C.orange }) + globe(160, 250, 11) + hls(['FROM THE GULLY.', 'TO THE WORLD.'], 90, 62, 24, { s: 22, c: C.yellow }), 'The Classic Salted pack rises with a dotted route from a pond pin to a globe.'),
         '0:20–0:26', 'Pack rises into frame like the sunrise. Route line draws from the pin to the globe.'],
       [thumb(endThumb(C.orange, 'FROM THE GULLY'), 'End card with logo and POP KARO!'), '0:26–0:30', 'End card: logo slam, POP KARO!, CTA pill.'],
     ];
-    return { n: 1, title: 'Darbhanga to the world', lede: 'The origin film. Cinematic and quiet for eleven seconds, then the seed pops and the reel turns into GULLY POP. It earns the loudness by showing where makhana comes from first.',
+    return { n: 1, title: 'From the pond to the world', lede: 'The origin film. Cinematic and quiet for eleven seconds, then the seed pops and the reel turns into GULLY POP. It earns the loudness by showing where makhana comes from first.',
       cover: cover1, coverCap: 'Pack as the rising sun on a lily pad. The only cover with a cinematic sky, because it is the origin story.',
       hook: hook1, hookCap: 'Letterboxed pond at dawn. The line does the hooking: it is a surprise that a snack starts in water.',
       spec: [['DURATION', '0:30 · 9:16 · 1080 × 1920 · 25 fps'], ['HOOK', 'Frame 1: pond at dawn with “THIS SNACK STARTED IN A POND.” No logo until 0:20.'],
-        ['TYPE', '“THIS SNACK STARTED IN A POND.” (head, hook) · “DARBHANGA, BIHAR” (pixel + pin) · “FROM THE POND BED.” · “SUN-DRIED.” (head supers) · “POP!” (Bungee shout) · “ROASTED. SEASONED. LOUD.” · “FROM THE GULLY. TO THE WORLD.”'],
+        ['TYPE', '“THIS SNACK STARTED IN A POND.” (head, hook) · “MAKHANA POND, 5:42 AM” (pixel + pin) · “FROM THE POND BED.” · “SUN-DRIED.” (head supers) · “POP!” (Bungee shout) · “ROASTED. SEASONED. LOUD.” · “FROM THE GULLY. TO THE WORLD.”'],
         ['TRANSITIONS', 'Slow push-ins and match cuts to 0:11 · POP! burst cut on the drop · pixel dissolve into the flavour section · pack rise · logo slam.'],
         ['CHARACTERS', 'None on screen; product is the hero. Makku appears only on the Classic Salted pack.'],
         ['SOUND / SFX', 'Ambient pond (birds, water, wind) over a low drone, tabla roll building at ~90 BPM; one dry crunch at 0:11 drops into a 120 BPM dhol + 808 beat. Process shots must match the real sourcing partner [Partner name].'],
-        ['CTA', 'End-card pill “FROM THE GULLY” + POP KARO! Caption: “Tag someone from Bihar.”']],
+        ['CTA', 'End-card pill “FROM THE GULLY” + POP KARO! Caption: “Tag your snack buddy.”']],
       frames };
   }
 
@@ -524,7 +527,7 @@
 
   function reel5() {
     let cv = rect(C.purple, W, H) + rays(268, 230, 18, C.lime, 0.16);
-    cv += `<path d="M0,0H232L96,396H0Z" fill="${RAWC}"/>` + GP.mithilaFish(26, 330, 0.7, -12) + GP.mithilaLotus(160, 82, 0.55);
+    cv += `<path d="M0,0H232L96,396H0Z" fill="${RAWC}"/>` + folkFish(26, 330, 0.7, -12) + folkLotus(160, 82, 0.55);
     cv += `<path d="M232,0L96,396" stroke="${C.lime}" stroke-width="6"/>`;
     cv += put(GP.pouch(GP.rawFront()), 10, 110, 0.4, -4);
     cv += GP.sparkle(310, 70, 16, C.lime, { sc: INK, sw: 2.5 }) + GP.sparkle(334, 340, 10, '#fff', { sc: INK, sw: 2 }) + GP.puff(320, 300, 15, { outline: 2.5, roast: true, dust: FL.peri.dust, seed: 7 });
@@ -608,7 +611,7 @@
 
   function reel7() {
     let cv = rect(C.purple, W, H) + rect('url(#gp-grid)', W, 400) + `<rect width="${W}" height="400" fill="#fff" opacity=".04"/>`;
-    cv += pix('P1 BIHAR', 24, 96, 2, C.green) + [0, 1, 2].map((i) => GP.icon('heart', 136 + i * 22, 94, 2, { '#': C.pink })).join('') + GP.icon('coin', 268, 94, 2, { '#': C.gold }) + pix('X05', 290, 96, 2, C.yellow);
+    cv += pix('P1 MAKKU', 24, 96, 2, C.green) + [0, 1, 2].map((i) => GP.icon('heart', 136 + i * 22, 94, 2, { '#': C.pink })).join('') + GP.icon('coin', 268, 94, 2, { '#': C.gold }) + pix('X05', 290, 96, 2, C.yellow);
     cv += `<rect x="40" y="128" width="280" height="34" fill="${INK}" stroke="${C.green}" stroke-width="3"/>` + pix('NEW PLAYER JOINED', 180, 139, 2, C.green, { a: 'middle' });
     cv += GP.scatter(20, 170, 320, 160, 9, 7, (x, y, rnd, i) => GP.icon(i % 3 ? 'star' : 'coin', x, y, 2.2, { '#': i % 3 ? C.yellow : C.gold }));
     cv += GP.icon('crown', 156, 178, 5.4, { '#': C.gold, w: C.pink });
@@ -616,27 +619,27 @@
     let bricks = '';
     for (let i = 0; i < 9; i++) bricks += `<rect x="${i * 40}" y="356" width="40" height="32" fill="${i % 2 ? '#C26A1E' : '#D9802B'}" stroke="${INK}" stroke-width="3"/><path d="M${i * 40},372h40M${i * 40 + 20},356v16" stroke="${INK}" stroke-width="2" opacity=".5"/>`;
     cv += bricks + rect('url(#gp-scan)', W, 396);
-    const cover7 = cover('07', ['BIHAR HAS ENTERED', 'THE SNACK GAME'], C.green, cv, { dur: '0:15', label: 'Reel 7 cover: a retro game screen, NEW PLAYER JOINED banner, Makku with a pixel crown on brick blocks, title BIHAR HAS ENTERED THE SNACK GAME.' });
+    const cover7 = cover('07', ['MAKHANA HAS ENTERED', 'THE SNACK GAME'], C.green, cv, { dur: '0:15', label: 'Reel 7 cover: a retro game screen, NEW PLAYER JOINED banner, Makku with a pixel crown on brick blocks, title MAKHANA HAS ENTERED THE SNACK GAME.' });
 
     let hk = rect('#07050A', W, H) + rect('url(#gp-scan)', W, H);
     hk += ['> LOADING SNACK GAME...', '> SERVER: GULLY-01', '> STATUS: TOO QUIET'].map((l, i) => T(l, 26, 130 + i * 26, { f: 'pixel', s: 14, c: i === 2 ? C.pink : C.green, wt: 400 })).join('');
     hk += pix('NEW PLAYER', 26, 236, 3.4, '#fff') + pix('JOINED:', 26, 268, 3.4, '#fff');
-    hk += pix('BIHAR', 176, 326, 9, C.yellow, { a: 'middle', sh: C.orange, shd: 6 }) + rect(C.green, 24, 34, 46, 410);
-    const hook7 = hook(hk, 'Reel 7 first frame: a black terminal screen with green pixel log lines and NEW PLAYER JOINED: BIHAR in large yellow pixels.', null);
+    hk += pix('MAKHANA', 26, 330, 6, C.yellow, { sh: C.orange, shd: 5 }) + rect(C.green, 24, 34, 28, 404);
+    const hook7 = hook(hk, 'Reel 7 first frame: a black terminal screen with green pixel log lines and NEW PLAYER JOINED: MAKHANA in large yellow pixels.', null);
 
     const frames = [
-      [thumb(rect('#07050A') + rect('url(#gp-scan)') + T('> SERVER: GULLY-01', 14, 74, { f: 'pixel', s: 9, c: C.green, wt: 400 }) + T('> STATUS: TOO QUIET', 14, 90, { f: 'pixel', s: 9, c: C.pink, wt: 400 }) + pix('NEW PLAYER', 14, 120, 2, '#fff') + pix('JOINED:', 14, 140, 2, '#fff') + pix('BIHAR', 90, 176, 5.2, C.yellow, { a: 'middle', sh: C.orange, shd: 3 }) + rect(C.green, 12, 18, 14, 228), 'Terminal screen: NEW PLAYER JOINED: BIHAR.'), '0:00–0:02', 'Terminal types itself out; cursor blinks on the beat.'],
-      [thumb(rect(INK) + slices(180, [[66, 12, -12], [110, 6, 10], [176, 16, -6], [226, 8, 14]], [C.pink, CYAN, C.lime, C.pink]) + glitchT('BIHAR HAS', 90, 112, 32) + glitchT('ENTERED THE', 90, 146, 32) + glitchT('SNACK GAME.', 90, 180, 32, C.yellow) + rect('url(#gp-scan)'), 'Glitch title: BIHAR HAS ENTERED THE SNACK GAME.'), '0:02–0:04', 'Glitch RGB wipe into the title. Bass hit.'],
-      [thumb(rect('#0F3B26') + `<path d="M12,118h18M120,262h24M60,250h16M140,104h20" stroke="#2FCB5F" stroke-width="3" shape-rendering="crispEdges"/>` + pixDisc(56, 176, 46, 6, '#1FA34A', 0.45) + pixDisc(138, 222, 34, 6, '#1FA34A', 0.45) + pixDisc(128, 140, 24, 6, '#2FCB5F', 0.45) + GP.icon('lotus', 108, 196, 3, { '#': C.pink }) + GP.icon('pin', 46, 132, 3.4, { '#': C.orange }) + pix('SPAWN POINT:', 90, 54, 1.6, C.green, { a: 'middle' }) + pix('DARBHANGA', 90, 74, 2.2, C.yellow, { a: 'middle', sh: INK, shd: 2 }), 'Pixel-art pond with lily pads and a pin: SPAWN POINT: DARBHANGA.'), '0:04–0:07', 'Pixel dissolve to a pixel-art pond; the pin drops with a coin SFX.'],
+      [thumb(rect('#07050A') + rect('url(#gp-scan)') + T('> SERVER: GULLY-01', 14, 74, { f: 'pixel', s: 9, c: C.green, wt: 400 }) + T('> STATUS: TOO QUIET', 14, 90, { f: 'pixel', s: 9, c: C.pink, wt: 400 }) + pix('NEW PLAYER', 14, 120, 2, '#fff') + pix('JOINED:', 14, 140, 2, '#fff') + pix('MAKHANA', 90, 180, 3.6, C.yellow, { a: 'middle', sh: C.orange, shd: 3 }) + rect(C.green, 12, 18, 14, 228), 'Terminal screen: NEW PLAYER JOINED: MAKHANA.'), '0:00–0:02', 'Terminal types itself out; cursor blinks on the beat.'],
+      [thumb(rect(INK) + slices(180, [[66, 12, -12], [110, 6, 10], [176, 16, -6], [226, 8, 14]], [C.pink, CYAN, C.lime, C.pink]) + glitchT('MAKHANA HAS', 90, 114, 28) + glitchT('ENTERED THE', 90, 145, 28) + glitchT('SNACK GAME.', 90, 176, 28, C.yellow) + rect('url(#gp-scan)'), 'Glitch title: MAKHANA HAS ENTERED THE SNACK GAME.'), '0:02–0:04', 'Glitch RGB wipe into the title. Bass hit.'],
+      [thumb(rect('#0F3B26') + `<path d="M12,118h18M120,262h24M60,250h16M140,104h20" stroke="#2FCB5F" stroke-width="3" shape-rendering="crispEdges"/>` + pixDisc(56, 176, 46, 6, '#1FA34A', 0.45) + pixDisc(138, 222, 34, 6, '#1FA34A', 0.45) + pixDisc(128, 140, 24, 6, '#2FCB5F', 0.45) + GP.icon('lotus', 108, 196, 3, { '#': C.pink }) + GP.icon('pin', 46, 132, 3.4, { '#': C.orange }) + pix('SPAWN POINT:', 90, 54, 1.6, C.green, { a: 'middle' }) + pix('THE POND', 90, 74, 2.2, C.yellow, { a: 'middle', sh: INK, shd: 2 }), 'Pixel-art pond with lily pads and a pin: SPAWN POINT: THE POND.'), '0:04–0:07', 'Pixel dissolve to a pixel-art pond; the pin drops with a coin SFX.'],
       [thumb(rect(C.purple) + rect('url(#gp-grid)') + pix('SELECT PLAYER', 90, 54, 1.6, '#fff', { a: 'middle' }) + [['makku', 40, 120], ['tadka', 90, 120], ['chillu', 140, 120], ['dhamaka', 65, 176], ['jugaad', 115, 176]].map(([id, x, y]) => GP.mascotBadge(id, x, y, 22, { sw: 3, dy: 124 })).join('') + `<path d="M12,94 v-8 h8 M68,94 v-8 h-8 M12,146 v8 h8 M68,146 v8 h-8" fill="none" stroke="${C.yellow}" stroke-width="3"/>` + pix('MAKKU', 90, 222, 2, C.yellow, { a: 'middle' }) + pix('THE OG', 90, 240, 1.4, '#fff', { a: 'middle' }), 'Select-player grid with five badges, cursor on Makku.'), '0:07–0:10', 'Select screen; cursor hops across five players and locks on Makku.'],
       [thumb(rect('#24104F') + rays(90, 160, 16, C.yellow, 0.2) + miniPack(FL.classic, 39, 90, 0.32) + [[20, 110], [146, 100], [24, 214], [150, 200]].map(([x, y]) => GP.icon('coin', x, y, 2.2, { '#': C.gold })).join('') + pix('+100 CRUNCH', 90, 60, 1.6, C.yellow, { a: 'middle', sh: INK }) + pix('POWER-UP!', 90, 246, 2, C.green, { a: 'middle' }), 'The pack floats as a power-up with coins: +100 CRUNCH, POWER-UP!'), '0:10–0:13', 'Pack drops in as a power-up; coins burst; +100 floats up.'],
       [thumb(endThumb(C.green, 'GAME ON. FOLLOW US'), 'End card, GAME ON.'), '0:13–0:15', 'End card: pill “GAME ON. FOLLOW US”.'],
     ];
-    return { n: 7, title: 'Bihar has entered the snack game', lede: 'Bihar pride told as a game launch. Retro arcade language (terminal, spawn point, player select, power-up) makes a snack from Darbhanga feel like the newest drop, not a heritage product.',
+    return { n: 7, title: 'Makhana has entered the snack game', lede: 'An old seed, launched like a new game. Retro arcade language (terminal, spawn point, player select, power-up) makes phool makhana, straight from the pond, feel like the newest drop, not a heritage product.',
       cover: cover7, coverCap: 'A full game screen with HUD, banner, crown and brick blocks. It is also the most pixel-art cover in the series.',
-      hook: hook7, hookCap: 'A terminal log is a slow, readable hook. The big yellow BIHAR is the payoff for reading it.',
-      spec: [['DURATION', '0:15'], ['HOOK', 'Black terminal: “> LOADING SNACK GAME...” “> STATUS: TOO QUIET” → “NEW PLAYER JOINED: BIHAR”.'],
-        ['TYPE', 'Silkscreen / pixel throughout: log lines, “SPAWN POINT: DARBHANGA”, “SELECT PLAYER”, “MAKKU / THE OG”, “+100 CRUNCH”, “POWER-UP!” · title in head with RGB split: “BIHAR HAS ENTERED THE SNACK GAME.”'],
+      hook: hook7, hookCap: 'A terminal log is a slow, readable hook. The big yellow MAKHANA is the payoff for reading it.',
+      spec: [['DURATION', '0:15'], ['HOOK', 'Black terminal: “> LOADING SNACK GAME...” “> STATUS: TOO QUIET” → “NEW PLAYER JOINED: MAKHANA”.'],
+        ['TYPE', 'Silkscreen / pixel throughout: log lines, “SPAWN POINT: THE POND”, “SELECT PLAYER”, “MAKKU / THE OG”, “+100 CRUNCH”, “POWER-UP!” · title in head with RGB split: “MAKHANA HAS ENTERED THE SNACK GAME.”'],
         ['TRANSITIONS', 'Typing reveal · glitch RGB wipe · pixel dissolve · cursor hops · power-up flash.'],
         ['CHARACTERS', 'Five badges on the select screen; Makku is the selected player and stars on the cover.'],
         ['SOUND / SFX', '8-bit boot blips into a 140 BPM chiptune + dhol hybrid; coin and select SFX; power-up chime. All original.'],
@@ -723,38 +726,38 @@
     let cv = rect(RAWC, 180, 400) + rect(INK, 180, 400, 180);
     let tri = '';
     for (let y = 20; y < 390; y += 16) tri += `M6,${y} l8,8 l-8,8`;
-    cv += `<path d="${tri}" fill="none" stroke="${C.forest}" stroke-width="1.5"/>` + GP.mithilaFish(42, 156, 0.95, -12) + GP.mithilaFish(30, 352, 0.62, 8) + GP.mithilaLotus(46, 300, 0.62);
+    cv += `<path d="${tri}" fill="none" stroke="${C.forest}" stroke-width="1.5"/>` + folkFish(42, 156, 0.95, -12) + folkFish(30, 352, 0.62, 8) + folkLotus(46, 300, 0.62);
     cv += T('गली पॉप', 92, 96, { f: 'desi', s: 36, c: C.forest, a: 'middle' }) + GP.makhanaLeaf(130, 214, 34, C.forest);
     cv += rect('url(#gp-scan)', 180, 400, 180) + GP.spray(292, 170, 56, C.pink, { op: 0.8 }) + T('gen z', 272, 96, { f: 'tag', s: 50, c: C.lime, a: 'middle', sc: INK, sw: 5, r: -8 }) + GP.drips(236, 104, 70, C.lime, 5, { len: 20, dw: 3, n: 3 });
     cv += GP.icon('controller', 284, 312, 4, { o: C.violet, w: '#fff', a: C.pink }) + GP.icon('star', 318, 230, 3.4, { '#': C.yellow }) + GP.icon('heart', 196, 150, 2.6, { '#': C.pink }) + GP.icon('note', 312, 136, 2.6, { '#': C.lime }) + GP.icon('sparkle', 210, 358, 3, { '#': C.lime }) + wave(196, 210, 64, 26, 8, C.green, 4);
     cv += `<path d="M180,0 l-8,24 l16,24 l-16,24 l16,24 l-16,24 l16,24 l-16,24 l16,24 l-16,24 l16,24 l-16,24 l16,24 l-16,24 l16,24 l-8,24" fill="none" stroke="${C.lime}" stroke-width="4"/>`;
     cv += put(GP.mascot('jugaad', { expr: 'deal' }), 82, 168, 0.82);
-    const cover10 = cover('10', ['BIHAR', 'MEETS GEN Z'], C.lime, cv, { dur: '0:25', fc: C.cream, label: 'Reel 10 cover: split frame, Mithila fish and गली पॉप on cream at left, neon graffiti and pixel icons on black at right, Jugaad standing on the seam, title BIHAR MEETS GEN Z.' });
+    const cover10 = cover('10', ['MAKHANA', 'MEETS GEN Z'], C.lime, cv, { dur: '0:25', fc: C.cream, label: 'Reel 10 cover: split frame, hand-painted folk-art fish and गली पॉप on cream at left, neon graffiti and pixel icons on black at right, Jugaad standing on the seam, title MAKHANA MEETS GEN Z.' });
 
     let hk = rect(C.yellow, W, H) + ht(0, 0, W, H, 'gp-ht-ink-lg', 'rad', 0.16);
-    hk += hl('BIHAR', 140, 196, { s: 92, c: '#fff', ex: 5 }) + GP.mithilaFish(268, 170, 0.85, -10, INK, C.cream);
+    hk += folkFish(232, 104, 0.85, -10, INK, C.cream) + hl('MAKHANA', 166, 196, { max: 268, s: 92, c: '#fff', ex: 5 });
     hk += shout('+', 180, 262, 60, C.orange);
     hk += hl('GEN Z', 140, 352, { s: 92, c: '#fff', ex: 5 }) + GP.icon('controller', 262, 300, 4.4, { o: INK, w: '#fff', a: C.pink });
     hk += GP.burst(180, 440, 78, 14, C.pink, { sc: INK, sw: 4, seed: 7 }) + shout('= ?', 180, 462, 54, '#fff', { tl: 110 });
-    const hook10 = hook(hk, 'Reel 10 first frame: an equation on yellow, BIHAR plus GEN Z equals question mark, with a Mithila fish and a pixel controller.', null, INK);
+    const hook10 = hook(hk, 'Reel 10 first frame: an equation on yellow, MAKHANA plus GEN Z equals question mark, with a hand-painted folk-art fish and a pixel controller.', null, INK);
 
     const frames = [
-      [thumb(rect(C.yellow) + hl('BIHAR', 90, 96, { s: 44, c: '#fff', ex: 3 }) + shout('+', 90, 130, 30, C.orange) + hl('GEN Z', 90, 176, { s: 44, c: '#fff', ex: 3 }) + GP.burst(90, 222, 32, 12, C.pink, { sc: INK, sw: 2.5 }) + shout('= ?', 90, 232, 24, '#fff', { tl: 52 }), 'Equation: BIHAR + GEN Z = ?'), '0:00–0:02', 'Equation builds term by term on three kicks.'],
-      [thumb(rect(RAWC, 90) + rect(INK, 90, 320, 90) + GP.mithilaFish(18, 166, 0.8, -8) + dissolve(90, 70, 40, 200, 10, RAWC, 6, 'l', { k: 1.4, off: 0.35 }) + GP.icon('fish', 112, 148, 5, { '#': C.lime, w: INK }) + pix('MITHILA', 45, 60, 1.3, C.forest, { a: 'middle' }) + pix('PIXEL', 135, 60, 1.3, C.lime, { a: 'middle' }) + GP.arrow(50, 236, 130, 236, C.pink, { w: 3, bend: 0.1, head: 9 }), 'A Mithila fish dissolves into a pixel fish: MITHILA to PIXEL.'), '0:02–0:05', 'Pixel dissolve: the Mithila fish rebuilds itself as an 8-bit fish.'],
+      [thumb(rect(C.yellow) + hl('MAKHANA', 90, 96, { max: 150, s: 44, c: '#fff', ex: 3 }) + shout('+', 90, 130, 30, C.orange) + hl('GEN Z', 90, 176, { s: 44, c: '#fff', ex: 3 }) + GP.burst(90, 222, 32, 12, C.pink, { sc: INK, sw: 2.5 }) + shout('= ?', 90, 232, 24, '#fff', { tl: 52 }), 'Equation: MAKHANA + GEN Z = ?'), '0:00–0:02', 'Equation builds term by term on three kicks.'],
+      [thumb(rect(RAWC, 90) + rect(INK, 90, 320, 90) + folkFish(18, 166, 0.8, -8) + dissolve(90, 70, 40, 200, 10, RAWC, 6, 'l', { k: 1.4, off: 0.35 }) + GP.icon('fish', 112, 148, 5, { '#': C.lime, w: INK }) + pix('FOLK ART', 45, 60, 1.3, C.forest, { a: 'middle' }) + pix('PIXEL', 135, 60, 1.3, C.lime, { a: 'middle' }) + GP.arrow(50, 236, 130, 236, C.pink, { w: 3, bend: 0.1, head: 9 }), 'A hand-painted folk-art fish dissolves into a pixel fish: FOLK ART to PIXEL.'), '0:02–0:05', 'Pixel dissolve: the hand-painted folk-art fish rebuilds itself as an 8-bit fish.'],
       [thumb(rect('#8E8A85') + `<rect x="12" y="52" width="156" height="78" rx="4" fill="${C.yellow}" stroke="${INK}" stroke-width="3"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path d="M${14 + i * 19},52 l9.5,10 l9.5,-10Z" fill="${[C.green, C.pink, C.purple, C.orange][i % 4]}"/>`).join('') + T('गली पॉप', 90, 112, { f: 'desi', s: 34, c: C.red, a: 'middle' }) + `<path d="${Array.from({ length: 9 }, (_, i) => `M0,${170 + i * 16}H180`).join('')}" stroke="#77736E" stroke-width="1.5"/>` + T('Gully Pop', 90, 222, { f: 'tag', s: 40, c: C.pink, a: 'middle', sc: INK, sw: 5, r: -6 }) + GP.arrow(150, 136, 150, 170, '#fff', { w: 3, bend: 0.2, head: 8 }), 'A shop signboard reading गली पॉप above the same name as a pink graffiti tag on a wall.'), '0:05–0:08', 'Tilt down from a shop signboard to the same name as a fresh tag.'],
       [thumb(rect(C.forest) + hl('PHOOL MAKHANA', 90, 66, { s: 24, c: RAWC }) + GP.puff(42, 162, 28, { outline: 2.5, seed: 33 }) + GP.arrow(70, 160, 100, 160, C.lime, { w: 3, bend: 0, head: 8 }) + miniPack(FL.mint, 102, 96, 0.22, 5) + hl('PHOOL ATTITUDE.', 90, 248, { s: 26, c: C.lime }), 'A raw makhana turns into a Mint Masala pack: PHOOL MAKHANA to PHOOL ATTITUDE.'), '0:08–0:12', 'Match cut: raw makhana to pack. The tagline lands on the beat.'],
       [thumb(rect(C.purple) + `<path d="M0,0 H180 V36 ${Array.from({ length: 9 }, (_, i) => `L${180 - i * 20 - 10},48 L${180 - i * 20 - 20},36`).join(' ')} Z" fill="${C.orange}"/>` + [0, 2, 4, 6, 8].map((i) => `<rect x="${i * 20}" y="0" width="20" height="36" fill="${C.cream}"/>`).join('') + put(GP.mascot('chillu', { expr: 'gg' }), -8, 112, 0.46) + put(GP.mascot('jugaad', { expr: 'deal' }), 76, 106, 0.46) + rect('#8A5426', 180, 34, 0, 252) + `<rect x="80" y="236" width="14" height="18" fill="#E9C88C" stroke="${INK}" stroke-width="2"/>` + wave(10, 292, 160, 22, 20, C.lime, 9) + hls(['DESI ROOTS.', 'NEW BEATS.'], 90, 80, 24, { s: 24, c: C.yellow }), 'Chillu and Jugaad dance at a chai stall under a striped awning: DESI ROOTS. NEW BEATS.'), '0:12–0:16', 'Chai-stall dance break: Chillu and Jugaad trade moves on the beat.'],
       [thumb(rect(C.pink) + rays(90, 150, 18, '#fff', 0.25) + GP.burst(90, 150, 82, 14, C.yellow, { sc: INK, sw: 3 }) + shout('=', 90, 76, 34, '#fff') + GP.logoAt('primary', 18, 104, 144) + pix('PHOOL ATTITUDE', 90, 232, 1.6, INK, { a: 'middle' }), 'The answer: = GULLY POP logo in a burst.'), '0:16–0:20', 'The answer: logo slams in with a POP! burst.'],
       [thumb(endThumb(C.lime, 'SHOW US YOUR GULLY'), 'End card, SHOW US YOUR GULLY.'), '0:20–0:25', 'End card: पॉप करो! and pill “SHOW US YOUR GULLY”.'],
     ];
-    return { n: 10, title: 'What happens when Bihar meets Gen Z?', lede: 'The brand idea in one reel: Bihar’s own visual culture (Mithila art, shop signs, makhana, chai stalls) remixed by internet culture (pixels, tags, beats). Each beat is a before → after pair, and the answer is the logo.',
-      cover: cover10, coverCap: 'Half Mithila, half neon. Jugaad stands on the seam because he is the one who fixes the two together.',
+    return { n: 10, title: 'What happens when makhana meets Gen Z?', lede: 'The brand idea in one reel: old-school desi visual culture (hand-painted folk art, shop signs, phool makhana, chai stalls) remixed by internet culture (pixels, tags, beats). Each beat is a before → after pair, and the answer is the logo.',
+      cover: cover10, coverCap: 'Half folk art, half neon. Jugaad stands on the seam because he is the one who fixes the two together.',
       hook: hook10, hookCap: 'An unfinished equation. People stay to see what it equals.',
-      spec: [['DURATION', '0:25'], ['HOOK', '“BIHAR + GEN Z = ?” builds term by term on yellow.'],
-        ['TYPE', 'Head: “BIHAR” “GEN Z” “PHOOL MAKHANA” “PHOOL ATTITUDE.” “DESI ROOTS. NEW BEATS.” · Bungee: “+” “= ?” · pixel: “MITHILA” “PIXEL” · Yatra One: “गली पॉप”, end “पॉप करो!” · Sedgwick tag: “Gully Pop”'],
-        ['TRANSITIONS', 'Pixel dissolve (Mithila → pixel) · tilt-down reveal · match cut · beat-synced dance cuts · logo slam with POP! burst.'],
+      spec: [['DURATION', '0:25'], ['HOOK', '“MAKHANA + GEN Z = ?” builds term by term on yellow.'],
+        ['TYPE', 'Head: “MAKHANA” “GEN Z” “PHOOL MAKHANA” “PHOOL ATTITUDE.” “DESI ROOTS. NEW BEATS.” · Bungee: “+” “= ?” · pixel: “FOLK ART” “PIXEL” · Yatra One: “गली पॉप”, end “पॉप करो!” · Sedgwick tag: “Gully Pop”'],
+        ['TRANSITIONS', 'Pixel dissolve (folk art → pixel) · tilt-down reveal · match cut · beat-synced dance cuts · logo slam with POP! burst.'],
         ['CHARACTERS', 'Jugaad on the cover; Chillu and Jugaad at the chai stall; Mint Masala pack.'],
-        ['SOUND / SFX', 'Folk percussion loop (dholak, manjira) that morphs into 95 BPM lo-fi trap; Hinglish VO: “Bihar + Gen Z? Simple. Pop karo.” All music original.'],
+        ['SOUND / SFX', 'Folk percussion loop (dholak, manjira) that morphs into 95 BPM lo-fi trap; Hinglish VO: “Makhana + Gen Z? Simple. Pop karo.” All music original.'],
         ['CTA', '“Show us your gully” (UGC prompt with #GullyPop, proposed). End card pill: SHOW US YOUR GULLY.']],
       frames };
   }

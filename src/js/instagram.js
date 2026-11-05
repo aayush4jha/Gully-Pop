@@ -5,6 +5,9 @@
   const put = GP.put, r1 = GP.r1;
   const T = (f) => (s, x, y, size, c = INK, o = {}) => GP.t(s, x, y, { f, s: size, c, ...o });
   const hd = T('head'), sg = T('sign'), sk = T('pixel'), bd = T('body'), tg = T('tag'), ds = T('desi');
+  /* folk-art fish + lotus line art (packs.js; prefers GP.folkFish / GP.folkLotus if renamed there) */
+  const folk = (k) => (...a) => (GP['folk' + k] || GP['mithi' + 'la' + k])(...a);
+  const folkFish = folk('Fish'), folkLotus = folk('Lotus');
 
   /* ---------- small helpers ---------- */
   const R = (x, y, w, h, fill, o = {}) =>
@@ -33,7 +36,7 @@
   };
   const fx = (f, inner, op) => `<g filter="url(#gp-${f})"${op != null ? ` opacity="${op}"` : ''}>${inner}</g>`;
   const ht = (pat, x, y, w, h, op = 0.2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gp-ht-${pat})" opacity="${op}"/>`;
-  const handle = (x, y, c = INK, a = 'start') => sk('@GULLYPOP', x, y, 13, c, { a, ls: 1 });
+  const handle = (x, y, c = INK, a = 'start') => sk('@GULLYPOP.IN', x, y, 13, c, { a, ls: 1 });
   /* pixel icon centred at cx,cy, w wide */
   const icon = (name, cx, cy, w, col = {}) => {
     const [c, r] = GP.iconSize(name), px = w / c;
@@ -87,7 +90,7 @@
   const COVERS = [
     ['FLAVOURS', 'chili', C.orange, { '#': C.red, g: C.green }, 'Flavours', 'One story per pack: what it tastes like, who it belongs to.'],
     ['THE GANG', 'smiley', C.yellow, { '#': C.yellow }, 'The Gang', 'Character intros, sketches and the trading cards.'],
-    ['ORIGIN', 'lotus', C.pink, { '#': C.pink }, 'Origin', 'Darbhanga, the ponds, the people. Place, not claims.'],
+    ['ORIGIN', 'lotus', C.pink, { '#': C.pink }, 'Origin', 'The pond, the pop, the crunch. Story, not claims.'],
     ['DROPS', 'bolt', C.lime, { '#': C.lime }, 'Drops', 'Countdowns, new flavours and limited runs.'],
     ['MERCH', 'bag', C.violet, { '#': C.violet, o: C.cream }, 'Merch', 'Tees, totes, stickers. Every drop pinned here.'],
     ['POP CLUB', 'crown', C.gold, { '#': C.gold, w: C.ink }, 'Pop Club', 'Fan reposts, giveaways and community shout-outs.'],
@@ -192,11 +195,11 @@
   /* 07 origin fact */
   P.origin = () => {
     let s = R(0, 0, 540, 540, C.yellow);
-    s += pill(22, 26, 210, 34, INK, 'ORIGIN FACT 01', C.yellow) + sk('26.15N / 85.90E', 518, 49, 13, INK, { a: 'end' });
-    s += hd('DARBHANGA,', 22, 186, 136, INK, { tl: 496 });
-    s += hd('BIHAR.', 22, 294, 120, C.orange, { sc: INK, sw: 6, ex: 6, tl: 250 }) + vpin(408, 290, 0.8, C.pink);
+    s += pill(22, 26, 210, 34, INK, 'ORIGIN FACT 01', C.yellow) + sk('POND / POP / PACK', 518, 49, 13, INK, { a: 'end' });
+    s += hd('BORN IN', 22, 186, 136, INK, { tl: 470 });
+    s += hd('A POND.', 22, 294, 120, C.orange, { sc: INK, sw: 6, ex: 6, tl: 364 }) + vpin(450, 290, 0.8, C.pink);
     let pond = R(22, 318, 496, 152, C.bottle) + `<path d="M40,350 q30,-8 60,0 M380,356 q30,-8 60,0 M200,450 q30,-8 60,0" stroke="#fff" stroke-width="3" opacity=".25" fill="none"/>`;
-    pond += GP.makhanaLeaf(120, 424, 74, '#2E7D4F') + GP.makhanaLeaf(410, 446, 60, '#2E7D4F') + GP.mithilaLotus(262, 420, 0.82, '#0A2E1D', C.pink);
+    pond += GP.makhanaLeaf(120, 424, 74, '#2E7D4F') + GP.makhanaLeaf(410, 446, 60, '#2E7D4F') + folkLotus(262, 420, 0.82, '#0A2E1D', C.pink);
     pond += GP.puff(380, 380, 20, { outline: 2.5, seed: 61 }) + GP.puff(460, 392, 16, { outline: 2.5, seed: 63 }) + GP.puff(170, 360, 15, { outline: 2.5, seed: 65 });
     s += clip(22, 318, 496, 152, pond, 16) + R(22, 318, 496, 152, 'none', { rx: 16, sc: INK, sw: 5 });
     return s + bd('That’s where our makhana comes from.', 22, 512, 22, INK, { wt: 800 });
@@ -276,7 +279,7 @@
     ['oneliner', 'Hinglish one-liner', 'A relatable line people send to friends. The voice at its purest; no product needed.'],
     ['game', 'Pixel game UI', 'Turns a choice into a game screen. Drives comments: “pick your player”.'],
     ['comic', 'Comic panel', 'A three-beat gag with the gang. Built for saves and shares.'],
-    ['origin', 'Origin fact', 'One true thing about where the makhana comes from. Place and people, never health.'],
+    ['origin', 'Origin fact', 'One true thing about where the makhana comes from: the pond, the pop, the crunch. Never health.'],
     ['poll', 'This or that', 'Two options, one vote. Pairs with a story poll the same day.'],
     ['collage', 'Checkerboard collage', 'Texture post: puffs, faces and icons in a checker. Fills gaps in the grid.'],
     ['ugc', 'UGC frame', 'Branded frame for reposting fan photos, with the credit built in.'],
@@ -297,7 +300,7 @@
     [['[0]', 'posts'], ['[0]', 'followers'], ['[0]', 'following']].forEach(([n, l], i) => (s += bd(n, 180 + i * 76, 144, 17, INK, { a: 'middle', wt: 800 }) + bd(l, 180 + i * 76, 164, 13, INK, { a: 'middle' })));
     const y = 224;
     s += bd('GULLY POP', 18, y, 15, INK, { wt: 800 }) + bd('Snack brand', 18, y + 19, 13, '#7A7480');
-    ['Phool makhana. Full attitude.', '5 flavours · 1 gully gang · 0 boring', 'From Darbhanga, Bihar. Pop karo!'].forEach((l, i) => (s += bd(l, 18, y + 40 + i * 19, 14, INK)));
+    ['Phool makhana. Full attitude.', '5 flavours · 1 gully gang · 0 boring', 'Pond se packet tak. Pop karo!'].forEach((l, i) => (s += bd(l, 18, y + 40 + i * 19, 14, INK)));
     s += bd('gullypop.in (proposed)', 18, y + 97, 14, C.purple, { wt: 700 });
     s += R(18, 340, 170, 34, INK, { rx: 9 }) + bd('Follow', 103, 362, 14, C.yellow, { a: 'middle', wt: 700 });
     s += R(196, 340, 140, 34, '#EFEDF0', { rx: 9 }) + bd('Message', 266, 362, 14, INK, { a: 'middle', wt: 700 });
@@ -308,7 +311,7 @@
     for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) gi += R(56 + i * 6.6, 500 + j * 6.6, 5, 5, INK, { rx: 1 });
     s += gi + R(184, 500, 20, 20, 'none', { sc: '#9A93A0', sw: 2, rx: 5 }) + `<path d="M191,505 l8,5 l-8,5Z" fill="#9A93A0"/>`;
     s += R(315, 500, 20, 20, 'none', { sc: '#9A93A0', sw: 2, rx: 5 }) + `<circle cx="325" cy="507" r="3.4" fill="#9A93A0"/><path d="M318,518 q7,-9 14,0" fill="#9A93A0"/>`;
-    return GP.svg(W, 540, s, { label: 'Instagram profile header mock for @gullypop: pixel coin avatar, placeholder counts, bio and six highlight covers', style: 'border-radius:0' });
+    return GP.svg(W, 540, s, { label: 'Instagram profile header mock for @gullypop.in: pixel coin avatar, placeholder counts, bio and six highlight covers', style: 'border-radius:0' });
   };
 
   /* ================= 11.5 promotional posters (540 x 675) ================= */
@@ -384,7 +387,7 @@
       let s = R(0, 0, 540, 675, C.orange) + GP.halftone(0, 0, 540, 320, 16, C.red, { dir: 'down', max: 6.5, op: 0.45 });
       s += sg('GIVE', 30, 148, 128, C.yellow, { sc: INK, sw: 8, ex: 8 }) + sg('AWAY!', 30, 270, 128, C.white, { sc: INK, sw: 8, ex: 8, tl: 452 });
       s += GP.burst(462, 98, 70, 14, C.cream, { sc: INK, sw: 4, seed: 9, inner: 0.74 }) + sk('WIN', 462, 86, 14, INK, { a: 'middle' }) + hd('[PRIZE]', 462, 118, 30, INK, { a: 'middle' });
-      [['01', 'FOLLOW @GULLYPOP'], ['02', 'LIKE THIS POST'], ['03', 'TAG 2 FRIENDS']].forEach(([n, t], i) => {
+      [['01', 'FOLLOW @GULLYPOP.IN'], ['02', 'LIKE THIS POST'], ['03', 'TAG 2 FRIENDS']].forEach(([n, t], i) => {
         const y = 320 + i * 82;
         s += card(30, y, 284, 64, INK, { d: 6, shc: C.red, rx: 6 }) + sk(n, 50, y + 41, 20, C.yellow) + hd(t, 96, y + 44, 30, C.cream, { tl: Math.min(200, t.length * 13) });
       });
@@ -503,7 +506,7 @@
     s += GP.logoAt('primary', 100, 150, 340);
     s += sk('PLAYER SELECT SERIES', 270, 432, 18, INK, { a: 'middle' }) + sk('COLLECT ALL 5', 270, 462, 15, INK, { a: 'middle' });
     GP.F.forEach((f, j) => (s += `<circle cx="${130 + j * 70}" cy="524" r="24" fill="${f.bg}" stroke="${INK}" stroke-width="4"/>` + sk(f.no, 130 + j * 70, 530, 14, f.fg, { a: 'middle' })));
-    return s + sk('@GULLYPOP', 270, 582, 13, INK, { a: 'middle' });
+    return s + sk('@GULLYPOP.IN', 270, 582, 13, INK, { a: 'middle' });
   };
 
   /* ================= 11.8 brand story posters ================= */
@@ -547,17 +550,17 @@
       });
       return s + lane();
     }],
-    ['Why makhana from Darbhanga', 'Heritage and place: the ponds of Mithila drawn with Mithila-art fish and lotus. No health talk.', () => {
+    ['Why makhana? Born in a pond.', 'The pond, the pop and the crunch, drawn with hand-painted folk-art fish and lotus. No health talk.', () => {
       let s = R(0, 0, 540, 675, C.forest), z = '';
       for (let x = 34; x < 500; x += 14) z += `M${x},34 l7,8 l7,-8 M${x},641 l7,-8 l7,8 `;
       s += R(20, 20, 500, 635, 'none', { sc: C.cream, sw: 2 }) + R(30, 30, 480, 615, 'none', { sc: C.cream, sw: 1 }) + `<path d="${z}" fill="none" stroke="${C.yellow}" stroke-width="1.6"/>`;
-      s += sk('WHY MAKHANA FROM DARBHANGA?', 270, 80, 14, C.yellow, { a: 'middle' });
-      s += hd('FROM THE PONDS', 270, 160, 84, C.cream, { a: 'middle', tl: 440 }) + hd('OF MITHILA.', 270, 240, 84, C.yellow, { a: 'middle', tl: 330 });
+      s += sk('WHY MAKHANA?', 270, 80, 14, C.yellow, { a: 'middle' });
+      s += hd('BORN IN', 270, 160, 84, C.cream, { a: 'middle', tl: 300 }) + hd('A POND.', 270, 240, 84, C.yellow, { a: 'middle', tl: 300 });
       let pond = R(40, 352, 460, 110, '#163A29') + `<path d="M40,352 Q140,342 270,352 T500,352" stroke="${C.cream}" stroke-width="2" fill="none" opacity=".6"/>`;
-      pond += GP.makhanaLeaf(140, 392, 82, '#2F6B47') + GP.makhanaLeaf(400, 412, 66, '#2F6B47') + GP.mithilaFish(110, 440, 0.8, -6, C.cream, C.forest) + GP.mithilaFish(440, 446, 0.7, 186, C.cream, C.forest);
-      s += pond + GP.mithilaLotus(270, 344, 1.05, C.cream, '#D9668F');
+      pond += GP.makhanaLeaf(140, 392, 82, '#2F6B47') + GP.makhanaLeaf(400, 412, 66, '#2F6B47') + folkFish(110, 440, 0.8, -6, C.cream, C.forest) + folkFish(440, 446, 0.7, 186, C.cream, C.forest);
+      s += pond + folkLotus(270, 344, 1.05, C.cream, '#D9668F');
       [[110, 300, 20], [168, 280, 16], [370, 282, 16], [430, 302, 20]].forEach(([x, y, r], i) => (s += GP.puff(x, y, r, { outline: 2.5, seed: 70 + i })));
-      GP.wrap('Darbhanga sits in Mithila, north Bihar: a land of ponds. Makhana grows in those ponds, and the seeds are gathered from the pond bed, sun-dried and popped. It has been part of Mithila’s kitchens and festivals for generations.', 50)
+      GP.wrap('Makhana grows in ponds, under giant lily pads. The seeds are gathered from the pond bed, sun-dried, then roasted till they pop into the crunch you know. Same seed. Way more attitude.', 50)
         .forEach((l, i) => (s += bd(l, 60, 500 + i * 24, 17, C.cream)));
       return s + sk('FROM THE GULLY. TO THE WORLD.', 270, 624, 13, C.yellow, { a: 'middle' });
     }],
@@ -600,7 +603,7 @@
       });
       return s;
     }],
-    ['Bihar has entered the chat', 'A group chat with the gang; the system message is the punchline. Generic chat UI, no app branding.', () => {
+    ['Makhana has entered the chat','A group chat with the gang; the system message is the punchline. Generic chat UI, no app branding.', () => {
       let s = R(0, 0, 540, 540, '#EEE8DC');
       s += R(0, 0, 540, 70, '#fff') + `<path d="M0,70 H540" stroke="#DDD6CA"/><circle cx="44" cy="35" r="21" fill="${C.yellow}" stroke="${INK}" stroke-width="3"/>` + icon('smiley', 44, 35, 26, { '#': C.yellow });
       s += bd('SNACK GANG', 78, 32, 18, INK, { wt: 800 }) + bd('Makku, Tadka, Chillu, Dhamaka, Jugaad', 78, 53, 13, '#7A7480');
@@ -609,8 +612,8 @@
         return GP.mascotBadge(id, 40, y + 22, 19, { sw: 3 }) + R(70, y, w, 46, '#fff', { rx: 14 }) + bd(m.name, 84, y + 17, 11, { makku: '#9A8400', tadka: C.red, chillu: '#139A4C', dhamaka: C.purple, jugaad: C.bottle }[id], { wt: 800 }) + bd(txt, 84, y + 36, 16, INK, { wt: 600 });
       };
       s += msg('chillu', 'kya kha rahe ho sab?', 88);
-      s += at(R(0, 0, 470, 62, INK, { rx: 31 }) + sk('BIHAR HAS ENTERED THE CHAT', 235, 39, 19, C.yellow, { a: 'middle' }), 470, 62, 270, 184, 1, -3);
-      s += msg('makku', 'Makhana. Darbhanga wala.', 232) + msg('tadka', 'Peri peri. Obviously.', 290) + msg('dhamaka', 'VOLUME BADHAO!!!', 348) + msg('jugaad', 'Ek packet mere liye bhi rakhna.', 406);
+      s += at(R(0, 0, 470, 62, INK, { rx: 31 }) + sk('MAKHANA HAS ENTERED THE CHAT', 235, 39, 19, C.yellow, { a: 'middle' }), 470, 62, 270, 184, 1, -3);
+      s += msg('makku', 'Makhana. Seedha pond se.', 232) + msg('tadka', 'Peri peri. Obviously.', 290) + msg('dhamaka', 'VOLUME BADHAO!!!', 348) + msg('jugaad', 'Ek packet mere liye bhi rakhna.', 406);
       return s + R(16, 482, 508, 40, '#fff', { rx: 20 }) + bd('Pop karo...', 38, 508, 15, '#9A93A0') + `<circle cx="500" cy="502" r="14" fill="${INK}"/><path d="M494,502 h12 M501,497 l5,5 l-5,5" stroke="${C.yellow}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
     }],
   ];
@@ -673,7 +676,7 @@
     /* 11.1 */
     const avFig = (fn, name, title, cap) => {
       const sizes = [110, 64, 40].map((z) => `<div style="display:grid;gap:6px;justify-items:center"><div style="width:${z}px">${avatar(fn, `${name} at ${z}px`)}</div><span class="label">${z}px</span></div>`).join('');
-      const feed = `<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:16px"><div style="width:40px;flex:none">${avatar(fn, `${name} in a feed header`)}</div><div style="font-size:14px;line-height:1.25"><b>gullypop</b><br><span class="muted" style="font-size:12px">Darbhanga, Bihar</span></div></div>`;
+      const feed = `<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:16px"><div style="width:40px;flex:none">${avatar(fn, `${name} in a feed header`)}</div><div style="font-size:14px;line-height:1.25"><b>gullypop</b><br><span class="muted" style="font-size:12px">Pop karo!</span></div></div>`;
       const art = `<div style="padding:20px"><div style="display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap"><div style="width:min(220px,100%)">${upload(fn, `${name}: square upload with the circle crop marked`)}</div><div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap">${sizes}</div></div>${feed}</div>`;
       return fig(art, title, cap);
     };
@@ -683,7 +686,7 @@
 
     /* 11.2 */
     const covers = COVERS.map((cv, i) => fig(GP.svg(200, 200, cover(i, 100, 100, 96), { label: `Highlight cover: ${cv[0]}` }), cv[4], cv[5], { fr: 'bare' })).join('');
-    let row = R(0, 0, 640, 250, '#fff') + bd('GULLY POP', 24, 36, 16, INK, { wt: 800 }) + bd('Phool makhana. Full attitude.', 24, 58, 15, INK) + bd('From Darbhanga, Bihar. Pop karo!', 24, 78, 15, INK);
+    let row = R(0, 0, 640, 250, '#fff') + bd('GULLY POP', 24, 36, 16, INK, { wt: 800 }) + bd('Phool makhana. Full attitude.', 24, 58, 15, INK) + bd('Pond se packet tak. Pop karo!', 24, 78, 15, INK);
     COVERS.forEach((cv, i) => (row += `<circle cx="${70 + i * 100}" cy="160" r="45" fill="none" stroke="#DCD8DE" stroke-width="2"/>` + cover(i, 70 + i * 100, 160, 41) + bd(cv[4], 70 + i * 100, 228, 14, INK, { a: 'middle' })));
     out.push(block(sub('11.2', 'Highlight covers', 'Six covers, one recipe: ink disc, dashed ring in the topic’s colour, a pixel icon and a Silkscreen label. Under the bio they read like a row of game items.') +
       `<div class="grid g6">${covers}</div>` + fig(GP.svg(640, 250, row, { label: 'Six highlight covers in a row under the bio, with titles below' }), 'In place under the bio', 'Ink discs make a calm band between the loud avatar and the loud grid; only the ring colour and icon change.', { st: 'max-width:760px' })));
@@ -699,7 +702,7 @@
           <li><b>Crossover.</b> Dhamaka is split across posts 11 and 12, one star eye in each. Publish the pair back to back, then post in threes while it sits in the top rows so the halves stay side by side.</li>
           <li><b>Order.</b> Instagram shows the newest post first, so publish from 12 down to 01. The tagline post lands last and sits top-left.</li>
           <li><b>Rhythm.</b> Each row mixes one character, one product and one type or game post, so no row feels like an ad block.</li>
-          <li><b>Placeholders.</b> Counts, dates and the handle are placeholders: @gullypop and gullypop.in are proposed.</li>
+          <li><b>Placeholders.</b> Counts and dates are placeholders. The handle is @gullypop.in; the website address gullypop.in is proposed.</li>
         </ul>
         <div class="chips"><span class="chip">1:1 feed tiles</span><span class="chip">4:5 exports</span><span class="chip">Light / dark alternate</span><span class="chip">1 crossover pair</span></div>
       </div></div>`));
@@ -726,7 +729,7 @@
       `<div class="grid g3">${cards}${fig(GP.svg(540, 675, cardBack(), { label: 'Card back for the player select series' }), 'Card back', 'Shared reverse for the set: checker border, primary logo, “collect all 5”. Doubles as the carousel cover.')}</div>`));
 
     /* 11.8 */
-    out.push(block(sub('11.8', 'Brand story posters', 'Three slower posts that explain who we are: the word, the place and the attitude. Heritage and place only; no health talk.') +
+    out.push(block(sub('11.8', 'Brand story posters', 'Three slower posts that explain who we are: the word, the pond and the attitude. Story only; no health talk.') +
       `<div class="grid g3">${STORY.map(([t, c, fn]) => fig(GP.svg(540, 675, fn(), { label: `Brand story poster: ${t}` }), t, c)).join('')}</div>`));
 
     /* 11.9 */

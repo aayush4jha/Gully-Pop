@@ -4,6 +4,8 @@
   const GP = window.GP, C = GP.C, INK = C.ink;
   const f = GP.r1, T = GP.t, put = GP.put, RAW = GP.RAW;
   const PI2 = Math.PI * 2, rad = (d) => (d * Math.PI) / 180;
+  /* folk-art fish + lotus motifs from packs.js (pure visuals, never captioned with a place) */
+  const folkFish = GP.folkFish, folkLotus = GP.folkLotus;
 
   /* ---------- page helpers ---------- */
   const sub = (k, t, lede) => `<h3 class="sub"><span class="k">${k}</span>${t}</h3>${lede ? `<p class="lede">${lede}</p>` : ''}`;
@@ -66,7 +68,7 @@
     });
     return s;
   };
-  /* Mithila double-line border with saw-tooth band */
+  /* folk-art double-line border with saw-tooth band */
   const mBorder = (W, H, b, col, fill, acc) => {
     const m = b / 2, t = b * 0.24, st = b * 0.55;
     let d = '';
@@ -178,7 +180,7 @@
   };
   /* makhana lily pad with its purple upturned rim */
   const pad = (x, y, r, col) => `<ellipse cx="${x}" cy="${f(y + r * 0.06)}" rx="${f(r * 1.02)}" ry="${f(r * 0.45)}" fill="#7A2E8C"/>${GP.makhanaLeaf(x, y, r, col)}`;
-  const flower = (x, y, s) => GP.mithilaLotus(x, y, s, INK, '#C24FB2');
+  const flower = (x, y, s) => folkLotus(x, y, s, INK, '#C24FB2');
   /* country boat with baskets of harvested seeds and a punting figure */
   const boat = (x, y, L, figCol) => {
     const h = L * 0.12;
@@ -192,7 +194,7 @@
       `<g fill="${figCol}"><circle cx="${fx}" cy="${fy - 70}" r="9"/><path d="M${fx - 10},${fy - 58} Q${fx},${fy - 62} ${fx + 10},${fy - 58} L${fx + 8},${fy - 26} H${fx - 8}Z"/><path d="M${fx - 8},${fy - 27} L${fx - 10},${fy} H${fx - 3} L${fx},${fy - 15} L${fx + 3},${fy} H${fx + 10} L${fx + 8},${fy - 27}Z"/></g>` +
       `<path d="M${fx - 6},${fy - 54} L${fx - 14},${fy - 72} M${fx + 7},${fy - 54} L${fx + 2},${fy - 40}" stroke="${figCol}" stroke-width="5" stroke-linecap="round"/>`;
   };
-  /* Mithila sun: petal rays, double rings */
+  /* folk-art sun: petal rays, double rings */
   const mSun = (x, y, r) => {
     let p = '', dots = '';
     for (let i = 0; i < 20; i++)
@@ -212,7 +214,7 @@
     s += GP.burst(cx, cy, 356, 22, C.yellow, { seed: 5, inner: 0.82, sc: INK, sw: 6 });
     s += GP.halftone(cx - 330, cy - 300, 660, 600, 13, C.orange, { dir: 'radial', max: 5.2, op: 0.4 });
     s += GP.spray(110, 190, 80, C.orange, { op: 0.55 }) + GP.spray(700, 110, 70, C.green, { op: 0.4 });
-    s += hud(W, 46, { m: 'STAGE 01 - DARBHANGA', px: 2.6 });
+    s += hud(W, 46, { m: 'STAGE 01 - THE GULLY', px: 2.6 });
     const hl = { f: 'head', a: 'middle', sc: INK, sw: 9, ex: 7, exc: INK };
     s += T('YOUR SNACK GAME', cx, 154, { ...hl, s: 94, tl: 660, c: '#fff' });
     s += T('IS ABOUT TO CHANGE.', cx, 246, { ...hl, s: 92, tl: 728, c: C.yellow });
@@ -227,7 +229,7 @@
     // the gang
     [['chillu', 146, 702, 0.86, 'gg'], ['dhamaka', 448, 694, 0.86, 'hype'], ['tadka', 4, 686, 0.92, 'rage'], ['jugaad', 572, 688, 0.92, 'deal'], ['makku', 270, 642, 1.08, 'hype']]
       .forEach(([id, x, y, k, e]) => (s += mas(id, x, y, k, e)));
-    s += GP.checker(0, 944, W, 10, 10, INK, '#fff') + band(W, 954, 46, ['PRESS POP TO START', '[LAUNCH DATE]', '@GULLYPOP'], { px: 2.2, cols: [C.yellow, C.cream, C.cream] });
+    s += GP.checker(0, 944, W, 10, 10, INK, '#fff') + band(W, 954, 46, ['PRESS POP TO START', '[LAUNCH DATE]', '@GULLYPOP.IN'], { px: 2.2, cols: [C.yellow, C.cream, C.cream] });
     s += scan(W, H, 0.3) + grain(W, H, 0.16);
     return GP.svg(W, H, s, { label: 'The Arrival launch poster: YOUR SNACK GAME IS ABOUT TO CHANGE above a huge GULLY POP logo on a yellow comic burst, all five Gully Gang mascots cheering below, makhana flying outward, a pixel game HUD and the message PLAYER 5 HAS ENTERED.' });
   }
@@ -261,7 +263,7 @@
     s += GP.halftone(0, 540, 820, 360, 14, C.orange, { dir: 'up', max: 5.6, op: 0.55 });
     const bp = GP.burst(bx, by, 580, 28, C.purple, { seed: 21, inner: 0.85, sc: INK, sw: 8 }), cid = GP.uid('bb');
     s += `<defs><clipPath id="${cid}"><path d="${dOf(bp)}"/></clipPath></defs>${bp}<g clip-path="url(#${cid})">${rays(bx, by, 30, 900, C.violet, { op: 0.55 })}${GP.halftone(760, 0, 840, 900, 16, C.pink, { dir: 'radial', max: 5, op: 0.35 })}</g>`;
-    s += hud(W, 50, { m: 'STAGE 01 - DARBHANGA', px: 3.2 });
+    s += hud(W, 50, { m: 'STAGE 01 - THE GULLY', px: 3.2 });
     // headline
     s += T('YOUR SNACK', 60, 232, { f: 'head', s: 150, tl: 690, c: INK });
     s += T('GAME IS ABOUT', 60, 372, { f: 'head', s: 122, tl: 690, c: INK });
@@ -269,7 +271,7 @@
     s += T('TO CHANGE.', 400, 518, { f: 'head', s: 138, tl: 640, a: 'middle', c: '#fff', sc: INK, sw: 9, ex: 6, exc: INK });
     s += pixBox(56, 590, 'PLAYER 5 HAS ENTERED', 4.2, { a: 'start', c: C.green });
     s += T('POP KARO!', 60, 790, { f: 'sign', s: 74, c: C.orange, sc: INK, sw: 7, ex: 5, exc: INK });
-    s += T('[LAUNCH DATE]  ·  @gullypop', 64, 838, { f: 'pixel', s: 20, c: INK });
+    s += T('[LAUNCH DATE]  ·  @gullypop.in', 64, 838, { f: 'pixel', s: 20, c: INK });
     s += GP.logoAt('primary', 830, 54, 700, { face: C.yellow, pop: C.orange });
     [[1560, 180, 34, 7], [800, 520, 24, 9], [1580, 500, 26, 13], [1000, 470, 16, 17], [1380, 470, 18, 19]].forEach(([x, y, r, sd]) => (s += fly(x, y, r, bx, by, { seed: sd })));
     [['chillu', 905, 568, 1.12, 'gg'], ['dhamaka', 1252, 562, 1.12, 'hype'], ['tadka', 740, 586, 1.18, 'rage'], ['jugaad', 1386, 588, 1.18, 'deal'], ['makku', 1052, 528, 1.3, 'hype']]
@@ -299,18 +301,18 @@
     s += pad(170, 708, 96, '#237A42') + pad(700, 716, 82, '#3BA35A');
     s += flower(236, 690, 0.7) + flower(98, 600, 0.45) + flower(744, 690, 0.62);
     s += boat(452, 706, 230, '#2B0E6E');
-    s += GP.mithilaFish(286, 818, 1.05, -8, INK, C.yellow) + GP.mithilaFish(424, 860, 1.05, 172, INK, C.orange);
+    s += folkFish(286, 818, 1.05, -8, INK, C.yellow) + folkFish(424, 860, 1.05, 172, INK, C.orange);
     s += pad(130, 900, 196, '#2F8F4E') + pad(640, 940, 230, '#237A42');
     s += flower(312, 876, 1.15) + flower(520, 842, 0.9);
     s += `</g>` + mBorder(W, H, B, INK, RAW.cream, C.orange);
     // type
     s += T('BORN IN', 62, 140, { f: 'head', s: 104, c: INK });
-    s += T('DARBHANGA.', 56, 264, { f: 'head', s: 140, tl: 684, c: '#fff', sc: INK, sw: 10, ex: 8, exc: INK });
+    s += T('A POND.', 56, 264, { f: 'head', s: 140, w: 92, c: '#fff', sc: INK, sw: 10, ex: 8, exc: INK });
     s += T('MADE TO POP.', 62, 372, { f: 'head', s: 104, c: INK });
-    s += T('दरभंगा · बिहार', 64, 424, { f: 'desi', s: 34, c: INK });
-    s += `<rect x="54" y="920" width="${GP.pixW('#BORNINDARBHANGA', 2.2) + 24}" height="30" fill="${INK}"/>` + GP.pix('#BORNINDARBHANGA', 66, 927, 2.2, C.yellow);
+    s += T('तालाब से पॉप तक', 64, 424, { f: 'desi', s: 34, c: INK });
+    s += `<rect x="54" y="920" width="${GP.pixW('#BORNINAPOND', 2.2) + 24}" height="30" fill="${INK}"/>` + GP.pix('#BORNINAPOND', 66, 927, 2.2, C.yellow);
     s += GP.logoAt('primary', 590, 842, 160, { face: '#fff', pop: C.orange });
-    return GP.svg(W, H, s, { label: 'The Origin poster: BORN IN DARBHANGA. MADE TO POP. over a pink-orange dawn with a Mithila-style sun and a modern town skyline, makhana ponds with giant round lily pads, purple-pink flowers, a harvest boat with baskets of seeds, and Mithila fish, inside a double-line border.' });
+    return GP.svg(W, H, s, { label: 'The Origin poster: BORN IN A POND. MADE TO POP. over a pink-orange dawn with a folk-art sun and a low rooftop silhouette on the horizon, makhana ponds with giant round lily pads, purple-pink flowers, a harvest boat with baskets of seeds, and folk-art fish, inside a double-line border.' });
   }
 
   function originSlides() {
@@ -322,7 +324,7 @@
     const shore = 'M-20,560 Q200,490 520,530 C700,555 716,745 801,745', shore2 = 'M801,895 C740,900 720,960 700,1000';
     pano += `<path d="${shore} L801,895 C740,900 720,960 700,1000 L-20,1000Z" fill="#1E8466"/><path d="${shore} ${shore2}" fill="none" stroke="${INK}" stroke-width="4"/><path d="M-20,568 Q200,499 520,539 C690,563 706,753 801,753" fill="none" stroke="${INK}" stroke-width="1.4"/>`;
     [[60, 720, 160], [420, 700, 140], [980, 850, 160], [1460, 835, 150], [1880, 860, 140], [2250, 846, 110]].forEach(([x, y, w]) => (pano += ripple(x, y, w, 0.45)));
-    pano += GP.mithilaFish(1060, 830, 0.9, 4, INK, C.yellow) + GP.mithilaFish(1780, 858, 0.9, -4, INK, C.orange) + GP.mithilaFish(2190, 846, 0.8, 186, INK, C.yellow);
+    pano += folkFish(1060, 830, 0.9, 4, INK, C.yellow) + folkFish(1780, 858, 0.9, -4, INK, C.orange) + folkFish(2190, 846, 0.8, 186, INK, C.yellow);
     [[1340, 838, 26, 3], [1430, 852, 20, 5], [1560, 832, 24, 7], [1690, 826, 18, 9]].forEach(([x, y, r, sd]) => (pano += GP.puff(x, y, r, { outline: 2.5, seed: sd })));
     pano += mBorder(PW, H, B, INK, RAW.cream, C.orange);
     const word = (str, c, o = {}) => T(str, 52, 380, { f: 'head', s: 330, c, sc: INK, sw: o.sw ?? 0, ex: o.ex, exc: INK, tl: o.tl });
@@ -331,9 +333,9 @@
     const copy = (str) => T(str, 60, 446, { f: 'head', s: 40, c: INK });
     const slides = [
       // POND
-      word('POND', RAW.forest, { tl: 682 }) + step('01', 'THE POND') + swipe + copy('IT STARTS IN THE PONDS OF DARBHANGA.') +
+      word('POND', RAW.forest, { tl: 682 }) + step('01', 'THE POND') + swipe + copy('EVERY PUFF STARTS IN A POND.') +
         pad(300, 650, 210, '#2F8F4E') + pad(610, 800, 104, '#3BA35A') + pad(96, 860, 80, '#237A42') +
-        flower(500, 590, 1.6) + flower(150, 606, 1) + flower(668, 744, 0.8) + GP.mithilaFish(400, 905, 1, -6, INK, C.yellow),
+        flower(500, 590, 1.6) + flower(150, 606, 1) + flower(668, 744, 0.8) + folkFish(400, 905, 1, -6, INK, C.yellow),
       // POP
       word('POP', C.orange, { sw: 10, ex: 8 }) + step('02', 'THE POP') + swipe + copy("SEED IN. PUFF OUT. THAT'S THE POP.") +
         `<circle cx="140" cy="612" r="56" fill="#2A1B14" stroke="${INK}" stroke-width="4"/><ellipse cx="122" cy="592" rx="16" ry="9" fill="#fff" opacity=".35" transform="rotate(-30 122 592)"/>` +
@@ -347,7 +349,7 @@
         [[86, 884, 18], [118, 912, 13], [650, 880, 20], [694, 908, 15], [622, 916, 12]].map(([x, y, r], i) => GP.puff(x, y, r, { outline: 2.4, roast: true, seed: 61 + i })).join('') +
         `<g transform="rotate(10 676 506)">${GP.burst(676, 506, 66, 14, C.yellow, { seed: 8, inner: 0.78, sc: INK, sw: 4 })}${T('POP', 676, 504, { f: 'sign', s: 26, a: 'middle', c: INK })}${T('KARO!', 676, 530, { f: 'sign', s: 24, a: 'middle', c: C.orange })}</g>`,
     ];
-    const labels = ['Carousel slide 1, POND: giant word POND, IT STARTS IN THE PONDS OF DARBHANGA, a giant makhana lily pad with purple-pink flowers.', "Carousel slide 2, POP: a dark seed, a heat burst reading POP and a white puff, with SEED IN. PUFF OUT. THAT'S THE POP.", 'Carousel slide 3, PACK: three GULLY POP pouches standing at the river, FROM THE POND TO YOUR POCKET.'];
+    const labels = ['Carousel slide 1, POND: giant word POND, EVERY PUFF STARTS IN A POND, a giant makhana lily pad with purple-pink flowers.', "Carousel slide 2, POP: a dark seed, a heat burst reading POP and a white puff, with SEED IN. PUFF OUT. THAT'S THE POP.", 'Carousel slide 3, PACK: two GULLY POP pouches standing at the river, FROM THE POND TO YOUR POCKET.'];
     return slides.map((c, i) => GP.svg(W, H, `<g transform="translate(${-W * i} 0)">${pano}<g transform="translate(${W * i} 0)">${c}</g></g>`, { label: labels[i] }));
   }
 
@@ -359,7 +361,7 @@
     return `<g transform="rotate(${o.r || 0} ${x} ${y})"><rect x="${x + 6}" y="${y + 6}" width="${f(w)}" height="${f(h)}" fill="${INK}"/><rect x="${x}" y="${y}" width="${f(w)}" height="${f(h)}" fill="${o.bg || '#fff'}" stroke="${INK}" stroke-width="3.5"/>${GP.pix(str, x + px * 4, y + px * 3, px, o.c || INK)}</g>`;
   };
   const dropTop = (fl, o = {}) => dropTag(36, 34, fl, o) + GP.logoAt('compact', 556, 36, 210, LOGO_C[fl.id]);
-  const dropFoot = (fl) => GP.checker(0, 944, 800, 10, 10, INK, fl.bg) + band(800, 954, 46, [`NO.${fl.no} ${fl.name.toUpperCase()}`, '[DROP DATE]', '@GULLYPOP'], { cols: [ON_INK[fl.id], C.cream, C.cream] });
+  const dropFoot = (fl) => GP.checker(0, 944, 800, 10, 10, INK, fl.bg) + band(800, 954, 46, [`NO.${fl.no} ${fl.name.toUpperCase()}`, '[DROP DATE]', '@GULLYPOP.IN'], { cols: [ON_INK[fl.id], C.cream, C.cream] });
   const dropSVG = (fl, s, headline) => GP.svg(800, 1000, s, { label: `Flavour Drop ${fl.no} of 05, ${fl.name}: ${headline} The ${fl.name} pouch with ${GP.M[fl.mascot].name} in the ${fl.name} colours.` });
 
   function dropClassic() {
@@ -563,14 +565,14 @@
       [[52, r[0]], [168, r[1]], [262, r[2]]].forEach(([x, t]) => (s += px(t, x, y + 23, 14, j ? INK : C.cream)));
     });
     // spec list
-    const spec = [['ITEM', 'GULLY GANG CAPSULE'], ['CONTENTS', 'ROASTED MAKHANA'], ['ORIGIN', 'DARBHANGA, BIHAR'], ['COLOURWAYS', '05'], ['FINISH', 'LOUD'], ['CARE', 'SHARE RARELY.']];
+    const spec = [['ITEM', 'GULLY GANG CAPSULE'], ['CONTENTS', 'ROASTED MAKHANA'], ['ORIGIN', 'THE POND'], ['COLOURWAYS', '05'], ['FINISH', 'LOUD'], ['CARE', 'SHARE RARELY.']];
     s += T('SPEC', 492, 640, { f: 'head', s: 34, c: INK });
     spec.forEach(([k, v], j) => (s += px(k, 492, 676 + j * 22, 11, '#7A7280') + px(v, 610, 676 + j * 22, 11)));
     // swatches
     GP.F.forEach((fl, i) => (s += `<rect x="${492 + i * 52}" y="800" width="44" height="44" fill="${fl.bg}" stroke="${INK}" stroke-width="2.5"/>${px(fl.no, 514 + i * 52, 838, 12, fl.id === 'classic' || fl.id === 'cream' ? INK : '#fff', 'middle')}`));
     s += GP.arrow(118, 826, 92, 598, INK, { w: 3, bend: -0.2 }) + T('fits the whole gang', 112, 862, { f: 'tag', s: 34, c: C.pink, r: -3 });
     s += GP.tape(560, 268, 110, 12, 'rgba(255,232,26,.75)') + GP.tape(686, 590, 90, 14, 'rgba(255,62,143,.6)');
-    s += GP.barcode(44, 900, 150, 34, 33) + px('FROM DARBHANGA, BIHAR', 224, 926, 16) + px('@GULLYPOP', 224, 948, 16);
+    s += GP.barcode(44, 900, 150, 34, 33) + px('FROM THE POND TO THE GULLY', 224, 926, 16) + px('@GULLYPOP.IN', 224, 948, 16);
     s += GP.logoAt('mono', 618, 868, 140, { ink: INK, knock: '#F1EEE7' });
     return GP.svg(W, H, s, { label: 'Street Culture poster 1, DROP 001 GULLY GANG CAPSULE: a streetwear product sheet with the five mascots lined up as items GG-01 to GG-05, a size chart, spec list, colourway swatches, a LIMITED RUN stamp, barcode and serial.' });
   }
@@ -597,7 +599,7 @@
     s += st(110, 520, 110, 110, 12, C.green, GP.mascotBadge('chillu', 165, 575, 48, { bg: C.green, ring: false, dy: 118 }));
     s += st(590, 760, 150, 64, -14, C.lime, T('गली पॉप', 665, 806, { f: 'desi', s: 36, a: 'middle', c: C.bottle }));
     s += st(300, 120, 96, 96, 18, C.purple, GP.icon('heart', 318, 142, 6.6, { '#': C.pink }));
-    s += st(470, 470, 120, 42, 20, '#fff', GP.pix('@GULLYPOP', 530, 485, 1.8, INK, { a: 'middle' }));
+    s += st(456, 470, 148, 42, 20, '#fff', GP.pix('@GULLYPOP.IN', 530, 486, 1.6, INK, { a: 'middle' }));
     s += st(250, 640, 96, 96, -20, C.gold, GP.mascotBadge('dhamaka', 298, 688, 42, { bg: C.gold, ring: false, dy: 118 }));
     s += st(34, 60, 290, 54, -4, INK, GP.pix('DROP 002 - DECK', 179, 80, 2.4, C.cream, { a: 'middle' }));
     s += limited(640, 70, 6, C.yellow) + GP.pix('SERIAL 002/', 560, 118, 2, C.cream) + T('[RUN]', 698, 132, { f: 'pixel', s: 16, c: C.cream });
@@ -644,22 +646,22 @@
     s += GP.pix('CORE TAGS - ALWAYS ON', 32, 20, 2.4, INK) + GP.pix('ONE PER CAMPAIGN', 32, 178, 2.4, INK);
     [['#PopKaro', C.yellow, 34, -3, 0], ['#GullyPop', '#fff', 358, 2, 0], ['#PhoolAttitude', C.purple, 682, -2, 262]].forEach(([t, bg, x, r, tl]) =>
       (s += GP.sticker(x, 48, 284, 86, T(t, x + 142, 110, { f: 'head', s: 56, a: 'middle', c: bg === C.purple ? C.yellow : INK, w: 70, tl: tl || undefined }), { fill: bg, r, rad: 14 })));
-    const small = [['01', '#Player5HasEntered', C.cream], ['02', '#BornInDarbhanga', C.green], ['03', '#FlavourDrop', C.cream], ['04', '#SmallPuffBigCrunch', C.yellow], ['05', '#GullyGang', C.cream]];
+    const small = [['01', '#Player5HasEntered', C.cream], ['02', '#BornInAPond', C.green, 16], ['03', '#FlavourDrop', C.cream], ['04', '#SmallPuffBigCrunch', C.yellow], ['05', '#GullyGang', C.cream]];
     let x = 34, y = 208;
-    small.forEach(([n, t, bg], i) => {
-      const w = t.length * 15.4 + 74;
+    small.forEach(([n, t, bg, xw = 0], i) => {
+      const w = t.length * 15.4 + 74 + xw; // xw: extra room for tags heavy in wide capitals
       if (x + w > W - 30) { x = 34; y += 86; }
       s += GP.sticker(x, y, w, 54, `<rect x="${x + 10}" y="${y + 12}" width="40" height="30" rx="6" fill="${INK}"/>${GP.pix(n, x + 30, y + 20, 2, bg === C.cream ? C.yellow : bg, { a: 'middle' })}${T(t, x + 62, y + 37, { f: 'body', s: 27, wt: 800, c: INK })}`, { fill: bg, r: i % 2 ? 2 : -2, rad: 27 });
-      x += w + 26;
+      x += w + 22;
     });
-    return GP.svg(W, H, s, { label: 'Campaign hashtag stickers: core tags PopKaro, GullyPop and PhoolAttitude, plus one tag per campaign: 01 Player5HasEntered, 02 BornInDarbhanga, 03 FlavourDrop, 04 SmallPuffBigCrunch, 05 GullyGang.' });
+    return GP.svg(W, H, s, { label: 'Campaign hashtag stickers: core tags PopKaro, GullyPop and PhoolAttitude, plus one tag per campaign: 01 Player5HasEntered, 02 BornInAPond, 03 FlavourDrop, 04 SmallPuffBigCrunch, 05 GullyGang.' });
   }
 
   /* ================= section ================= */
   GP.sections.campaign = function (el) {
     const plan = [
       ['01', 'THE ARRIVAL', 'Tease + reveal', 'Week 1', 'Announce the brand and the gang in one loud hit. Make GULLY POP impossible to miss.', 'YOUR SNACK GAME IS ABOUT TO CHANGE.', 'OOH billboards, Instagram feed + stories, short-video reels, campus posters'],
-      ['02', 'THE ORIGIN', 'Meaning', 'Week 2', 'Root the fun in something real: makhana from the ponds of Darbhanga, Bihar. Pride, not nostalgia.', 'BORN IN DARBHANGA. MADE TO POP.', 'Instagram carousel, PR story, shelf talkers at [Store name], pack QR'],
+      ['02', 'THE ORIGIN', 'Meaning', 'Week 2', 'Root the fun in something real: every puff starts as a seed in a pond. Pond to pop to pack, told loud.', 'BORN IN A POND. MADE TO POP.', 'Instagram carousel, PR story, shelf talkers at [Store name], pack QR'],
       ['03', 'THE FLAVOUR DROP', 'Product launch', 'Weeks 3–4', 'Release the five flavours one at a time, like product drops, each led by its pack and its mascot.', 'FIVE DROPS. ONE GANG.', 'Instagram posts + countdown stories, [Platform] banners, sampling'],
       ['04', 'THE CRUNCH', 'Sensory proof', 'Week 5', 'Sell the texture. Make people hear the crunch before they taste it.', 'SMALL PUFF. BIG CRUNCH.', 'Sound-on reels, pre-roll, digital OOH, in-store screens'],
       ['05', 'STREET CULTURE', 'Culture + community', 'Weeks 6–8, then always on', 'Turn the brand into a badge: limited poster drops, stickers, skate and arcade pop-ups, local artist collabs.', 'PHOOL ATTITUDE.', 'Wheat-paste posters, sticker packs, pop-ups at [Venue], merch'],
@@ -686,19 +688,19 @@
       </div>
 
       <div class="block">
-        ${sub('12.2', 'Campaign 02 — The Origin', 'BORN IN DARBHANGA. MADE TO POP. The brand’s roots, told with pride: the makhana ponds of Darbhanga, Bihar, drawn with Mithila-style double lines, fish and lotus motifs, and set in the same bold type as everything else.')}
+        ${sub('12.2', 'Campaign 02 — The Origin', 'BORN IN A POND. MADE TO POP. Where makhana really comes from, told loud: the pond, the seed, the pop and the pack, drawn with hand-painted folk-art double lines, fish and lotus motifs, and set in the same bold type as everything else.')}
         <div class="split">
-          ${fig(originHero(), 'Origin hero poster · 4:5', 'A dawn over the ponds: giant round makhana pads with purple-pink flowers, a harvest boat, Mithila fish, and the town’s edge on the horizon. Modern Darbhanga in the background, not a postcard of the past.')}
+          ${fig(originHero(), 'Origin hero poster · 4:5', 'A dawn over the ponds: giant round makhana pads with purple-pink flowers, a harvest boat and folk-art fish inside a double-line border. Fresh and loud, not a postcard of the past.')}
           <div class="copy">
             <h4>How we tell it</h4>
             <ul>
-              <li>Show the place as it is today: ponds, palms, water tanks, phone towers and new buildings in the same frame.</li>
-              <li>Mithila art is an accent (double-line borders, fish, lotus, sun) on top of the brand’s own bold type and colour. We don’t copy traditional paintings.</li>
+              <li>The pond is the hero. Anything on the horizon stays generic and modern (rooftops, palms, a phone tower), never a named place or landmark.</li>
+              <li>Hand-painted folk-art style is an accent (double-line borders, fish, lotus, sun) on top of the brand’s own bold type and colour. We don’t copy traditional paintings.</li>
               <li>Show harvest work with dignity, as backlit silhouettes, never as a sob story or a joke.</li>
-              <li>No numbers, rankings or certification claims about makhana or the region unless the team supplies verified facts.</li>
-              <li>Hindi accents in Devanagari (दरभंगा · बिहार), short and correctly spelt.</li>
+              <li>No numbers, rankings or certification claims about makhana or where it is grown unless the team supplies verified facts.</li>
+              <li>Hindi accents in Devanagari (तालाब से पॉप तक, पॉप करो!), short and correctly spelt.</li>
             </ul>
-            <div class="callout"><span class="label">Carousel caption (draft)</span><p>Pond se pack tak. Our makhana starts in the ponds of Darbhanga, Bihar, gets roasted and seasoned, then lands in your hands. Swipe the journey. #BornInDarbhanga #PopKaro</p></div>
+            <div class="callout"><span class="label">Carousel caption (draft)</span><p>Pond se pack tak. Every puff starts as a seed in a pond, gets popped, roasted and seasoned, then lands in your hands. Swipe the journey. #BornInAPond #PopKaro</p></div>
           </div>
         </div>
         <div class="grid g3">
@@ -721,7 +723,7 @@
             <ul>
               <li>Pack first: the pouch is always the largest product element and never cropped.</li>
               <li>One headline, one mascot, one flavour palette per poster.</li>
-              <li>Fixed: DROP 0X / 05 tag top left, compact logo top right, ink footer with [DROP DATE] and @gullypop.</li>
+              <li>Fixed: DROP 0X / 05 tag top left, compact logo top right, ink footer with [DROP DATE] and @gullypop.in.</li>
               <li>Changing: the composition. Chat window, hazard zone, chill room, stage and collector case.</li>
               <li>Roll out one drop every two to three days, each with a countdown story the day before.</li>
             </ul>

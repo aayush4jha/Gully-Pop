@@ -16,7 +16,7 @@
 
   /* ---------- chapter kickers + header art ---------- */
   GP.KICKERS = {
-    concept: "Bihar's legendary makhana, handed a mic. A street-culture snack brand that is loud on purpose.",
+    concept: "Legendary phool makhana, handed a mic. A street-culture snack brand that is loud on purpose.",
     logoLab: 'Five routes, from arcade cabinet to spray tag. What we kept, what we binned, and why.',
     logoSystem: 'One loud primary, a compact lockup, a pixel coin, a mascot roundel and a one-colour workhorse.',
     colour: 'Five core colours carry the brand. Each flavour then owns a loud pair of its own.',
@@ -24,7 +24,7 @@
     graphics: 'The Gully Kit: stickers, bursts, pixels, halftone and spray. Pick three per layout, never all of them.',
     gang: 'Five makhana on one platform-toy body, with five very different attitudes.',
     packs: 'One family, five personalities. Matte stand-up pouches built to win the shelf and the camera roll.',
-    raw: 'The quiet sibling. Unseasoned makhana from Darbhanga in cream, forest green and Mithila line-work.',
+    raw: 'The quiet sibling. Unseasoned makhana in cream, forest green and folk-art line-work.',
     collection: 'All five together: the studio shot, the retail shelf and the flat artwork for print.',
     instagram: 'A feed that looks like one brand and never like one template.',
     campaign: 'Five campaigns that take GULLY POP from teaser to street culture.',
@@ -62,17 +62,17 @@
     s += `<ellipse cx="400" cy="532" rx="360" ry="20" fill="${INK}" opacity=".18"/>`;
     s += GP.put(GP.mascot('tadka', { expr: 'rage' }), 132, 8, 0.95) + GP.put(GP.mascot('dhamaka', { expr: 'hype' }), 440, 0, 0.95);
     s += GP.put(GP.mascot('chillu', { expr: 'chill' }), 18, 236, 0.95) + GP.put(GP.mascot('jugaad', { expr: 'smooth' }), 556, 236, 0.95) + GP.put(GP.mascot('makku', { expr: 'cool' }), 262, 176, 1.16);
-    s += GP.bubble(300, 120, 120, 44, ['SUP, BIHAR.'], { tail: 'br', s: 20, shadow: true, r: -5 });
+    s += GP.bubble(300, 120, 120, 44, ['SUP, GULLY.'], { tail: 'br', s: 20, shadow: true, r: -5 });
     return GP.svg(w, h, s, { label: 'The Gully Gang: Makku, Tadka, Chillu, Dhamaka and Jugaad posing together with flying makhana' });
   }
   GP.lineup = lineup;
   GP.sections.cover = (el) => {
     el.innerHTML = `<div class="cover"><div class="cover-ht"></div><div class="cover-in">
       <div class="cover-copy">
-        <div class="label cover-meta"><span>BRAND BOOK V1.0</span><span>NOV 2026</span><span>DARBHANGA, BIHAR</span></div>
+        <div class="label cover-meta"><span>BRAND BOOK V1.0</span><span>NOV 2026</span><span>PHOOL MAKHANA</span></div>
         <div class="cover-logo">${GP.logoSVG('primary', { face: '#fff', label: 'GULLY POP primary logo' })}</div>
         <p class="pull">Phool attitude.</p>
-        <p class="lede">Identity, characters, packaging and launch campaign for GULLY POP, a makhana snack brand that treats a Bihar classic like a streetwear drop.</p>
+        <p class="lede">Identity, characters, packaging and launch campaign for GULLY POP, a makhana snack brand that treats a desi classic like a streetwear drop.</p>
         <div class="chips"><span class="chip">16 CHAPTERS</span><span class="chip">5 FLAVOURS + RAW</span><span class="chip">5 CHARACTERS</span><span class="chip">PRESS START &#9656; SCROLL</span></div>
       </div>
       <div class="cover-art">${lineup()}</div>
@@ -112,7 +112,7 @@
   GP.sections.concept = (el) => {
     const pillars = [
       ['LOUD ON PURPOSE', 'Big type, big colour, big jokes. We would rather be screenshotted than ignored.', C.yellow],
-      ['BIHAR, UNAPOLOGETICALLY', 'Darbhanga is our origin story, told with pride and without clichés.', C.orange],
+      ['DESI, UNAPOLOGETICALLY', 'Our roots are desi and we wear them loud, with pride and without clichés.', C.orange],
       ['MADE FOR THE FEED', 'Every pack, post and character is designed to be shared, collected and remixed.', C.pink],
       ['SNACK, NOT SERMON', 'We talk taste, crunch and culture. No wellness lectures, no guilt trips, no claims.', C.green],
     ];
@@ -135,9 +135,9 @@
     ];
     el.innerHTML = [
       block(sub('1.1', 'The idea'), `<div class="split"><div class="copy">
-        <p class="pull">Taking Bihar's legendary makhana and giving it a completely new street-culture identity.</p>
-        <p>Makhana has always been the quiet one: puja thalis, fasting plates, nani's steel dabba. Meanwhile the snack aisle got loud. GULLY POP takes the same humble puff from the ponds of Darbhanga and hands it the mic: street swagger, internet humour, a gang of characters and five flavours with attitude.</p>
-        <p><b>Positioning.</b> For Gen Z snackers bored of the same chips and namkeen, GULLY POP is the makhana brand from Darbhanga that is loud, funny and made for sharing, because it sells a Bihar classic on flavour, fun and attitude, not on a diet plan.</p>
+        <p class="pull">Taking legendary phool makhana and giving it a completely new street-culture identity.</p>
+        <p>Makhana has always been the quiet one: puja thalis, fasting plates, nani's steel dabba. Meanwhile the snack aisle got loud. GULLY POP takes the same humble puff from the pond and hands it the mic: street swagger, internet humour, a gang of characters and five flavours with attitude.</p>
+        <p><b>Positioning.</b> For Gen Z snackers bored of the same chips and namkeen, GULLY POP is the makhana brand that is loud, funny and made for sharing, because it sells a desi classic on flavour, fun and attitude, not on a diet plan.</p>
       </div>${fig(beforeAfter(), 'The glow-up', 'The whole brand in one comic: the same seed, re-introduced with confidence.')}</div>`),
       block(sub('1.2', 'Brand pillars'), `<div class="grid g4">${pillars.map(([t, d, c]) => `<div class="pillar" style="--c:${c}"><span class="label">PILLAR</span><h4>${t}</h4><p>${d}</p></div>`).join('')}</div>`),
       block(sub('1.3', 'Who it is for'), lede('Gen Z, college students, young professionals, fitness regulars and anyone hunting for a more interesting snack. Four mindsets we design for:'),
@@ -147,11 +147,11 @@
         <h4>We are not</h4>${chips(['PREACHY', 'MEAN', 'TRADITIONAL NAMKEEN', 'BEIGE "HEALTH FOOD"', 'TRYING TOO HARD'])}
         <p class="muted">Rebellious means breaking snack-aisle rules, never punching down at people, places or communities.</p></div></div>`),
       block(sub('1.5', 'Tagline'), lede('We tested the brief\'s lines and wrote our own. The winner is a pun only makhana can own; the rest each get a job.'),
-        `<div class="split">${fig(taglineLockup(), 'Master tagline: PHOOL ATTITUDE.', 'Makhana is sold as "phool makhana". Say it with a Bihari accent and "phool" becomes "full". Full attitude, from the flower seed.')}
+        `<div class="split">${fig(taglineLockup(), 'Master tagline: PHOOL ATTITUDE.', 'Makhana is sold as "phool makhana". Say it fast and "phool" becomes "full". Full attitude, from the flower seed.')}
         <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>LINE</th><th>READ</th><th>JOB</th></tr></thead><tbody>${tags.map(([l, r, v]) => `<tr><td><b>${l}</b></td><td>${r}</td><td><span class="chip"${v === 'MASTER TAGLINE' ? ' style="background:var(--yellow)"' : v === 'BINNED' ? ' style="opacity:.55"' : ''}>${v}</span></td></tr>`).join('')}</tbody></table></div></div>`),
       block(sub('1.6', 'Tone of voice'), `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>SAY</th><th>NOT</th><th>WHY</th></tr></thead><tbody>
         <tr><td><b>"Heat on. Boring off."</b></td><td>"A delicious spicy snack for the whole family."</td><td>Short, rhythmic, a little cocky.</td></tr>
-        <tr><td><b>"Bihar has entered the chat."</b></td><td>"An authentic traditional heritage product."</td><td>Pride through confidence, not museum words.</td></tr>
+        <tr><td><b>"Makhana has entered the chat."</b></td><td>"An authentic traditional heritage product."</td><td>Pride through confidence, not museum words.</td></tr>
         <tr><td><b>"Tear. Pour. Repeat."</b></td><td>"Guilt-free healthy munching!"</td><td>We never sell on health or guilt.</td></tr>
         <tr><td><b>"Bro, lag mat kar."</b></td><td>Slang that mocks a group, region or body type.</td><td>Hinglish is welcome; punching down is not.</td></tr>
         <tr><td><b>"Original hoon, copy nahi."</b></td><td>"Best quality guaranteed."</td><td>Character lines beat empty superlatives.</td></tr>
@@ -284,7 +284,7 @@
       ['PIXEL', 'Silkscreen + custom bitmap', 'var(--f-pixel)', 'NO.02 · PRESS START', 'Labels, numbers, UI, micro-copy and game moments. The custom bitmap alphabet is used for logos and big pixel headlines.', 'font-size:clamp(22px,3vw,36px);font-weight:700'],
       ['TAG', 'Sedgwick Ave Display', 'var(--f-tag)', 'Pop karo', 'Graffiti handstyle for one or two words at a time: a scribble on a poster, a name on a wall. Never for information.', 'font-size:clamp(44px,6vw,80px)'],
       ['DESI', 'Yatra One', 'var(--f-desi)', 'गली पॉप · पॉप करो!', 'Devanagari accent with a hand-painted shop-sign feel. Pairs with English, never translates it word for word.', 'font-size:clamp(34px,5vw,60px)'],
-      ['BODY', 'Archivo', 'var(--f-body)', 'Roasted makhana from Darbhanga, Bihar, tossed in peri peri seasoning.', 'Back-of-pack, captions, long copy. Regular 400 to Bold 700, normal width, 1.5 line height.', 'font-size:clamp(18px,2vw,24px);line-height:1.4'],
+      ['BODY', 'Archivo', 'var(--f-body)', 'Roasted makhana tossed in smoky, tangy peri peri seasoning.', 'Back-of-pack, captions, long copy. Regular 400 to Bold 700, normal width, 1.5 line height.', 'font-size:clamp(18px,2vw,24px);line-height:1.4'],
       ['RESERVE', 'Gloock', 'var(--f-reserve)', 'Raw Makhana', 'Only for the raw makhana line, where the brand speaks softly.', 'font-size:clamp(40px,6vw,72px)'],
     ];
     let alpha = `<rect width="900" height="250" fill="${INK}"/>`;
@@ -295,7 +295,7 @@
     hier += GP.t('HEAT ON.', 30, 150, { f: 'head', s: 112, c: C.yellow, sc: INK, sw: 6, ex: 5, tl: 300 }) + GP.t('BORING OFF.', 30, 250, { f: 'head', s: 112, c: '#fff', sc: INK, sw: 6, ex: 5, tl: 360 });
     hier += GP.t('Tadka', 300, 316, { f: 'tag', s: 52, c: INK, r: -8, a: 'middle' });
     hier += GP.t('तड़का लगाओ', 30, 330, { f: 'desi', s: 30, c: INK });
-    hier += GP.lines(['Roasted makhana in smoky, tangy peri peri.', 'From Darbhanga, Bihar.'], 30, 380, 20, { f: 'body', s: 15, c: INK });
+    hier += GP.lines(['Roasted makhana in smoky, tangy peri peri.', 'Loud on purpose.'], 30, 380, 20, { f: 'body', s: 15, c: INK });
     hier += GP.logoAt('compact', 30, 446, 220, { face: C.yellow, pop: '#fff' });
     el.innerHTML = [
       block(sub('5.1', 'Type roles'), `<div class="type-roles">${roles.map(([r, name, ff, sample, use, st]) => `<div class="type-role"><div class="tr-meta"><span class="label">${r}</span><b>${name}</b><p>${use}</p></div><div class="tr-sample" style="font-family:${ff};${st}">${sample}</div></div>`).join('')}</div>`),
@@ -352,7 +352,7 @@
     el.innerHTML = [
       block(sub('6.1', 'The Gully Kit'), lede('Sixteen reusable elements drawn in one style: ink outlines, flat colour, hard offset shadows. They work across packs, posters, reels and merch.'),
         `<div class="grid g4 keep2">${tiles.map(([n, svg]) => `<figure class="art"><div class="frame flat">${svg}</div><figcaption><span class="label">${n}</span></figcaption></figure>`).join('')}</div>`),
-      block(sub('6.2', 'Patterns'), `<div class="grid g5 keep2">${[['toss', 'Makhana toss', 'Default fill for tissue paper, box insides, backdrops.'], ['stars', 'Pixel night', 'Gaming and late-night content.'], ['checker', 'Checker pop', 'Racing-flag energy for drops and merch.'], ['bomb', 'Sticker bomb', 'Social backgrounds and laptop skins.'], ['fish', 'Mithila fish', 'Raw makhana and origin stories only.']].map(([k, n, d]) => fig(pat(k), n, d, { frame: 'flat' })).join('')}</div>`),
+      block(sub('6.2', 'Patterns'), `<div class="grid g5 keep2">${[['toss', 'Makhana toss', 'Default fill for tissue paper, box insides, backdrops.'], ['stars', 'Pixel night', 'Gaming and late-night content.'], ['checker', 'Checker pop', 'Racing-flag energy for drops and merch.'], ['bomb', 'Sticker bomb', 'Social backgrounds and laptop skins.'], ['fish', 'Folk-art fish', 'Raw makhana and pond stories only.']].map(([k, n, d]) => fig(pat(k), n, d, { frame: 'flat' })).join('')}</div>`),
       block(sub('6.3', 'The rule of three'), lede('Maximalist does not mean everything at once. Each layout gets one hero (character, pack or headline) plus at most three kit elements.'), busy()),
     ].join('');
   };

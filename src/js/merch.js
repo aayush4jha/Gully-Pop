@@ -78,13 +78,13 @@
   }
   const tee1Front = () => GP.puffO(262, 98, 15) + GP.pix('PHOOL ATTITUDE', 262, 122, 1, C.yellow, { a: 'middle' });
   function tee1Back() {
-    let s = GP.pix('@GULLYPOP', 200, 44, 0.9, C.cream, { a: 'middle' });
+    let s = GP.pix('@GULLYPOP.IN', 200, 44, 0.9, C.cream, { a: 'middle' });
     s += GP.pix('GULLY POP PRESENTS', 200, 74, 1.3, C.cream, { a: 'middle' });
     s += T('PHOOL', 200, 162, { f: 'head', s: 96, c: C.yellow, a: 'middle', tl: 226 });
     s += T('ATTITUDE.', 200, 214, { f: 'head', s: 58, c: C.cream, a: 'middle', tl: 226 });
     [['tadka', 122, 'smug', 0.25], ['jugaad', 278, 'deal', 0.25], ['chillu', 160, 'gg', 0.27], ['dhamaka', 240, 'cheesy', 0.27], ['makku', 200, 'hype', 0.31]]
       .forEach(([id, x, ex, k]) => (s += P(GP.mascot(id, { expr: ex }), x - 120 * k, 294 - 280 * k, k)));
-    s += GP.pix('THE GULLY GANG', 200, 302, 1.6, C.yellow, { a: 'middle' }) + GP.pix('DARBHANGA - BIHAR - THE WORLD', 200, 318, 1, C.cream, { a: 'middle' });
+    s += GP.pix('THE GULLY GANG', 200, 302, 1.6, C.yellow, { a: 'middle' }) + GP.pix('THE POND - THE GULLY - THE WORLD', 200, 318, 1, C.cream, { a: 'middle' });
     return s;
   }
   function tee2Front() {
@@ -217,7 +217,7 @@
   };
   function cap5() {
     const patchArt = `<rect x="2" y="3" width="156" height="98" rx="8" fill="#000" opacity=".35"/><rect width="156" height="98" rx="8" fill="${C.cream}"/><rect x="5" y="5" width="146" height="88" rx="5" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="3 2"/>` +
-      GP.logoAt('monogram', 10, 13, 72) + GP.pix('GULLY', 118, 24, 1.9, INK, { a: 'middle', font: 'bold' }) + GP.pix('POP', 118, 46, 2.4, C.orange, { a: 'middle', font: 'bold' }) + GP.pix('DARBHANGA', 118, 75, 1, INK, { a: 'middle' });
+      GP.logoAt('monogram', 10, 13, 72) + GP.pix('GULLY', 118, 24, 1.9, INK, { a: 'middle', font: 'bold' }) + GP.pix('POP', 118, 46, 2.4, C.orange, { a: 'middle', font: 'bold' }) + GP.pix('POP KARO!', 118, 75, 1, INK, { a: 'middle' });
     let s = studio(520, 420, '#FFF6E3', '#F2DFC2');
     s += cap({ x: 286, y: 236, s: 122, yaw: -40, pitch: 20, h: 0.92, k: 2.6, brimL: 0.98, droop: 0.04, col: '#2A2430', lo: 0.45, hi: 0.3, under: C.yellow, thread: '#8C8394', shx: -30,
       panels: [[-62, 62], [62, 121], [121, 180], [180, 239], [239, 298]], front: (F) => F(patchArt, 156, 98, 14, 0.44, 0.84),
@@ -260,7 +260,7 @@
     s += strap(186, 200, 255, 90, 22, dk(cv, 0.18)) + strap(338, 200, 267, 90, 22, dk(cv, 0.18));
     const bag = 'M86,196 L172,184 Q262,210 350,184 L436,196 Q444,400 440,604 Q262,616 82,604 Q78,400 86,196 Z';
     let g = `<rect x="70" y="170" width="380" height="450" fill="url(#${wv})"/>`;
-    g += GP.pix('GULLY POP - DARBHANGA', 262, 252, 1.4, INK, { a: 'middle' });
+    g += GP.pix('GULLY POP - POP KARO!', 262, 252, 1.4, INK, { a: 'middle' });
     g += T('SMALL SEED.', 262, 318, { f: 'head', s: 62, c: INK, a: 'middle', tl: 272 });
     g += shoutPuff(262, 424, 82);
     g += T('BIG MOUTH.', 262, 578, { f: 'head', s: 78, c: C.orange, a: 'middle', tl: 292, sc: INK, sw: 6 });
@@ -309,14 +309,14 @@
     s += st(876, 420, 6, GP.burst(0, 0, 56, 10, C.gold, { sc: INK, sw: 4, seed: 9, inner: 0.78 }) + GP.mascotBadge('dhamaka', 0, 0, 38, { expr: 'hype', bg: C.purple, dy: 120, sw: 4 }));
     // row 3
     s += st(70, 470, 5, `<rect width="230" height="74" rx="16" fill="${INK}"/><rect x="5" y="5" width="220" height="56" rx="12" fill="#2C2533"/>` + T('SNACK LOUD.', 115, 46, { f: 'head', s: 44, c: C.yellow, a: 'middle', tl: 180 }) + GP.icon('note', 194, 14, 2.2, { '#': C.pink }));
-    s += st(70, 568, -12, `<circle cx="36" cy="36" r="36" fill="${C.bottle}"/>${GP.ring(36, 36, 27, 'DARBHANGA - BIHAR - ', { s: 7.6, c: C.lime, ls: 1.2 })}` + GP.icon('lotus', 22, 27, 2.6, { '#': C.pink }));
+    s += st(70, 568, -12, `<circle cx="36" cy="36" r="36" fill="${C.bottle}"/>${GP.ring(36, 36, 27, 'PHOOL MAKHANA - ', { s: 9, c: C.lime, ls: 1.6 })}` + GP.icon('lotus', 22, 27, 2.6, { '#': C.pink }));
     s += st(180, 584, 4, `<rect width="96" height="44" rx="10" fill="${C.cream}" stroke="${INK}" stroke-width="3"/>` + GP.icon('chili', 8, 6, 3.4, { '#': C.red, g: '#2FB24C' }) + GP.pix('MILD?', 64, 10, 1.6, INK, { a: 'middle' }) + GP.pix('NAH.', 64, 25, 1.6, C.red, { a: 'middle' }));
     s += st(330, 512, -10, GP.puffO(56, 56, 52, { sh: INK }));
     s += st(474, 432, -3, P(GP.mascot('jugaad', { expr: 'deal' }), 0, 0, 0.5));
     s += st(628, 548, 7, `<rect width="140" height="76" rx="38" fill="${C.purple}"/>` + GP.icon('controller', 16, 22, 4.4, { o: INK, w: C.green, a: C.yellow }) + GP.pix('GG', 108, 28, 3.2, C.yellow, { a: 'middle' }));
     s += st(640, 428, -3, GP.bubble(0, 0, 168, 64, ['BRO, LAG', 'MAT KAR.'], { f: 'pixel', s: 14, lh: 17, fill: C.green, tail: 'br', sw: 3.5 }));
     s += st(786, 548, -6, shopSign(0, 0, 146, 74));
-    return GP.svg(W, H, s, { label: 'Die-cut sticker sheet on a green cutting mat: the five Gully Gang characters with different expressions, the primary logo, the pixel coin monogram, POP KARO speech bubble, पॉप करो! in Devanagari, PHOOL ATTITUDE ribbon, SNACK LOUD key, a pixel heart, GG controller, BRO LAG MAT KAR bubble, गली पॉप shop sign, MILD? NAH chili tag and a Darbhanga lotus seal.' });
+    return GP.svg(W, H, s, { label: 'Die-cut sticker sheet on a green cutting mat: the five Gully Gang characters with different expressions, the primary logo, the pixel coin monogram, POP KARO speech bubble, पॉप करो! in Devanagari, PHOOL ATTITUDE ribbon, SNACK LOUD key, a pixel heart, GG controller, BRO LAG MAT KAR bubble, गली पॉप shop sign, MILD? NAH chili tag and a PHOOL MAKHANA lotus seal.' });
   }
   function ribbon(x, y, w, txt) {
     const h = 54;
@@ -396,7 +396,7 @@
     const id = GP.uid('wpp');
     const tile = GP.puffO(28, 30, 17) + GP.sparkle(82, 84, 8, C.orange, { sc: INK, sw: 2 }) + GP.icon('star', 70, 14, 1.6, { '#': INK }) + GP.icon('bolt', 16, 70, 1.8, { '#': C.purple });
     let s = `<defs><pattern id="${id}" width="110" height="110" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">${tile}</pattern></defs><rect width="360" height="640" fill="${C.yellow}"/><rect width="360" height="640" fill="url(#${id})"/>`;
-    s += `<circle cx="180" cy="520" r="70" fill="${INK}"/>` + GP.logoAt('monogram', 124, 464, 112) + `<rect x="112" y="600" width="136" height="20" rx="10" fill="${INK}"/>` + px('@GULLYPOP', 180, 614, { s: 10, c: C.yellow, a: 'middle' });
+    s += `<circle cx="180" cy="520" r="70" fill="${INK}"/>` + GP.logoAt('monogram', 124, 464, 112) + `<rect x="112" y="600" width="136" height="20" rx="10" fill="${INK}"/>` + px('@GULLYPOP.IN', 180, 614, { s: 10, c: C.yellow, a: 'middle' });
     return GP.svg(360, 640, s + island, { label: 'Phone wallpaper, pattern mood: tilted repeat of makhana faces, orange sparkles, pixel stars and bolts on Pop Yellow, with the coin monogram near the bottom.' });
   }
   function wpType() {
@@ -415,7 +415,7 @@
     s += GP.scatter(0, 60, 360, 380, 40, 12, (x, y, rnd) => `<rect x="${r1(x)}" y="${r1(y)}" width="${rnd() > 0.7 ? 4 : 2}" height="${rnd() > 0.7 ? 4 : 2}" fill="#fff" opacity="${r1(0.4 + rnd() * 0.6)}"/>`);
     s += GP.icon('coin', 238, 92, 10, { '#': C.gold, w: '#FFF6B0', h: '#C98A00' });
     s += GP.pix('1UP', 24, 60, 2.4, C.green) + GP.icon('coin', 268, 228, 2.6, { '#': C.gold }) + GP.pix('X99', 294, 232, 2.2, C.cream);
-    s += GP.pix('LEVEL 05', 180, 268, 4, C.yellow, { a: 'middle', sh: C.pink, shd: 3 }) + GP.pix('DARBHANGA', 180, 312, 2.4, C.cream, { a: 'middle' });
+    s += GP.pix('LEVEL 05', 180, 268, 4, C.yellow, { a: 'middle', sh: C.pink, shd: 3 }) + GP.pix('THE POND', 180, 312, 2.4, C.cream, { a: 'middle' });
     s += `<rect y="470" width="360" height="80" fill="#2A8BE0"/>` + `<g fill="#9FD8FF" shape-rendering="crispEdges">${[[20, 486], [110, 500], [230, 490], [300, 520], [60, 530]].map(([x, y]) => `<rect x="${x}" y="${y}" width="28" height="4"/>`).join('')}</g>`;
     s += GP.icon('lotus', 34, 446, 3.4, { '#': C.pink }) + GP.icon('lotus', 290, 452, 3, { '#': C.pink });
     s += bmp(MAKKU_PX, 124, 352, 7, SP_PAL) + `<g shape-rendering="crispEdges"><rect x="100" y="464" width="160" height="22" fill="${INK}"/><rect x="104" y="468" width="152" height="14" fill="${C.gold}"/><path d="M104,475h152M142,468v7M180,475v7M218,468v7" stroke="${INK}" stroke-width="2"/></g>`;
@@ -424,7 +424,7 @@
     s += `<rect y="548" width="360" height="92" fill="#7A2A10"/><g fill="${C.orange}" shape-rendering="crispEdges">${br}</g>`;
     s += `<rect x="96" y="586" width="168" height="30" fill="${INK}"/>` + GP.pix('PRESS POP', 180, 595, 2, C.yellow, { a: 'middle' });
     s += `<rect width="360" height="640" fill="url(#gp-scan)"/>`;
-    return GP.svg(360, 640, s + island, { label: 'Phone wallpaper, pixel mood: an 8-bit night level with a pixel Makku sprite on a pond bank, coin moon, lotus icons, LEVEL 05 DARBHANGA and PRESS POP, CRT scanlines.' });
+    return GP.svg(360, 640, s + island, { label: 'Phone wallpaper, pixel mood: an 8-bit night level with a pixel Makku sprite on a pond bank, coin moon, lotus icons, LEVEL 05 THE POND and PRESS POP, CRT scanlines.' });
   }
 
   /* ================= 15.8 MAILER BOX ================= */
@@ -443,7 +443,7 @@
     flap: () => pbox(BW, FLP, C.yellow, GP.checker(0, 0, BW, 8, 8, INK, C.yellow) + GP.pix('PULL GENTLY - CRUNCH INSIDE', 160, 24, 1.6, INK, { a: 'middle' })),
     front: (p) => pbox(BW, BH, C.yellow, `<rect width="${BW}" height="${BH}" fill="${p.out}" opacity=".35"/>` + T('FROM THE GULLY.', 18, 42, { f: 'head', s: 36, c: INK, tl: 196 }) + T('TO YOUR DOOR.', 18, 78, { f: 'head', s: 36, c: C.orange, sc: INK, sw: 4, tl: 176 }) + GP.mascotBadge('makku', 268, 46, 33, { bg: C.orange, dy: 128, sw: 3.5, expr: 'hype' })),
     side: () => pbox(BD, BH, C.yellow, [24, 196].map((x) => `<g transform="translate(${x} 66) rotate(-90)">${GP.icon('arrow', 0, 0, 3.2, { '#': C.orange })}</g>`).join('') + T('HANDLE WITH SWAG', 120, 46, { f: 'head', s: 28, c: INK, a: 'middle', tl: 130 }) + GP.pix('THIS WAY UP', 120, 58, 1.4, INK, { a: 'middle' })),
-    back: (p) => pbox(BW, BH, C.yellow, `<rect width="${BW}" height="${BH}" fill="${p.out}" opacity=".6"/><rect x="70" y="32" width="180" height="26" rx="13" fill="${INK}"/>` + GP.pix('@GULLYPOP', 160, 40, 1.6, C.yellow, { a: 'middle' })),
+    back: (p) => pbox(BW, BH, C.yellow, `<rect width="${BW}" height="${BH}" fill="${p.out}" opacity=".6"/><rect x="70" y="32" width="180" height="26" rx="13" fill="${INK}"/>` + GP.pix('@GULLYPOP.IN', 160, 40, 1.6, C.yellow, { a: 'middle' })),
     baseOut: (p) => pbox(BW, BD, C.yellow, `<rect width="${BW}" height="${BD}" fill="${p.out}" opacity=".5"/><rect x="60" y="56" width="200" height="128" rx="6" fill="#fff" stroke="${INK}" stroke-width="2" stroke-dasharray="6 4"/>` + T('[Shipping label area]', 160, 118, { f: 'body', s: 14, wt: 700, a: 'middle' }) + T('[Recycling info]', 160, 140, { f: 'body', s: 11, a: 'middle' })),
     lidIn: (p) => pbox(BW, BD, C.purple, `<rect width="${BW}" height="${BD}" fill="${p.inn}"/>` + GP.halftone(0, 120, 320, 120, 9, '#000', { dir: 'up', max: 3, op: 0.25 }) +
       T('OYE!', 22, 60, { f: 'tag', s: 44, c: C.yellow }) + T('TERA ORDER', 22, 108, { f: 'head', s: 54, c: C.cream, tl: 190 }) + T('AA GAYA.', 22, 156, { f: 'head', s: 54, c: C.yellow, tl: 150 }) +
@@ -534,7 +534,7 @@
     return s;
   }
   function tyBack() {
-    let s = `<rect width="300" height="420" fill="${C.cream}"/><rect width="300" height="44" fill="${INK}"/>` + GP.logoAt('compact', 20, 10, 112, { face: C.yellow, spark: false }) + px('@GULLYPOP', 282, 28, { s: 9, c: C.yellow, a: 'end' });
+    let s = `<rect width="300" height="420" fill="${C.cream}"/><rect width="300" height="44" fill="${INK}"/>` + GP.logoAt('compact', 20, 10, 112, { face: C.yellow, spark: false }) + px('@GULLYPOP.IN', 282, 28, { s: 9, c: C.yellow, a: 'end' });
     s += T('Oye!', 22, 98, { f: 'tag', s: 44, c: C.orange });
     s += GP.lines(['Your makhana just landed. Hope', 'it crunches as loud as you do.'], 22, 124, 17, { f: 'body', s: 13.5, c: INK, wt: 500 });
     s += `<rect x="20" y="164" width="260" height="128" rx="12" fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-dasharray="7 5"/>`;
@@ -543,14 +543,14 @@
     s += px('[X]% OFF YOUR NEXT ORDER', 150, 268, { s: 9.5, a: 'middle' }) + px('VALID TILL [DATE] - [T&C]', 150, 282, { s: 8, a: 'middle', c: '#6E6474' });
     s += `<g transform="rotate(8 240 156)"><rect x="200" y="143" width="84" height="24" rx="4" fill="${C.lime}" stroke="${INK}" stroke-width="2"/>${GP.pix('JUGAAD', 242, 147, 1.1, INK, { a: 'middle' })}${GP.pix('KA DEAL', 242, 157, 1.1, INK, { a: 'middle' })}</g>`;
     s += P(GP.mascot('jugaad', { expr: 'deal' }), 200, 296, 0.36);
-    s += T('Tag your pop moment', 22, 322, { f: 'body', s: 12, c: INK, wt: 700 }) + T('@gullypop', 22, 338, { f: 'body', s: 12, c: C.purple, wt: 800 });
-    s += T('POP DIFFERENT.', 22, 380, { f: 'head', s: 34, c: INK, tl: 170 }) + T('— Team Gully Pop, Darbhanga', 22, 398, { f: 'body', s: 10.5, c: INK, ital: true });
+    s += T('Tag your pop moment', 22, 322, { f: 'body', s: 12, c: INK, wt: 700 }) + T('@gullypop.in', 22, 338, { f: 'body', s: 12, c: C.purple, wt: 800 });
+    s += T('POP DIFFERENT.', 22, 380, { f: 'head', s: 34, c: INK, tl: 170 }) + T('— Team Gully Pop', 22, 398, { f: 'body', s: 10.5, c: INK, ital: true });
     return s + GP.checker(0, 408, 300, 12, 6, INK, C.yellow);
   }
   function tyArt(back) {
     let s = studio(400, 520, back ? '#FFD3E6' : '#FFB3D2', back ? '#FF8DBE' : '#FF6FAA', 0.4);
     s += `<g transform="rotate(${back ? 2.2 : -2.4} 200 260)"><rect x="56" y="58" width="300" height="420" fill="#000" opacity=".3" filter="url(#gp-soft)"/>${P(clipBox(300, 420, back ? tyBack() : tyFront()), 50, 50)}</g>`;
-    return GP.svg(400, 520, s, { label: back ? 'Thank-you card back on cream: Oye!, a short note, a dashed coupon with [CODE] placeholder for [X]% off, Jugaad offering the deal, @gullypop and POP DIFFERENT sign-off.' : 'Thank-you card front: THANKS FOR POPPING BY! stacked in big compressed type on Pop Yellow, with Makku waving in front of a pink comic burst.' });
+    return GP.svg(400, 520, s, { label: back ? 'Thank-you card back on cream: Oye!, a short note, a dashed coupon with [CODE] placeholder for [X]% off, Jugaad offering the deal, @gullypop.in and POP DIFFERENT sign-off.' : 'Thank-you card front: THANKS FOR POPPING BY! stacked in big compressed type on Pop Yellow, with Makku waving in front of a pink comic burst.' });
   }
 
   /* ================= 15.10 SHIPPING TAPE ================= */
@@ -647,7 +647,7 @@
     const cards = GP.MASCOT_IDS.map((id) => fig(card(id), `${GP.M[id].name} / ${GP.flavour(id).no} of 05`, `${CARDX[id].fin} finish. ${GP.M[id].role}, ${GP.flavour(id).name}.`, { fr: 'bare' })).join('');
     const s6 = `<div class="block">${head('15.6', 'Collectible character cards', 'Five trading cards, one per character, one tucked into each order. Each gets a different foil finish instead of a rarity ranking, so nobody in the gang is "common". Stats are pure fiction.')}
       <div class="grid g3">${cards}${fig(cardBack(), 'Shared card back', 'Purple sunburst, holo foil and the coin monogram. COLLECT ALL 5 with the full gang in a row.', { fr: 'bare' })}</div></div>`;
-    const wps = [[wpChar(), 'Character / Dhamaka', 'VOLUME BADHAO! on a sunburst, clock-safe top.'], [wpPattern(), 'Pattern / Puff repeat', 'Tilted repeat of makhana faces, quiet enough for app icons.'], [wpType(), 'Type / Phool Attitude', 'Three lines, one word. Built for the lock screen.'], [wpPixel(), 'Pixel / Level 05', 'An 8-bit level in Darbhanga, Makku as the sprite.']];
+    const wps = [[wpChar(), 'Character / Dhamaka', 'VOLUME BADHAO! on a sunburst, clock-safe top.'], [wpPattern(), 'Pattern / Puff repeat', 'Tilted repeat of makhana faces, quiet enough for app icons.'], [wpType(), 'Type / Phool Attitude', 'Three lines, one word. Built for the lock screen.'], [wpPixel(), 'Pixel / Level 05', 'An 8-bit night level at the pond, Makku as the sprite.']];
     const s7 = `<div class="block">${head('15.7', 'Phone wallpapers', 'Four 9:16 wallpapers, one per mood: character, pattern, type and pixel. Top third kept calm for the clock; nothing important under the camera cut-out.')}
       <div class="grid g4 keep2">${wps.map(([svg, t, c]) => fig(svg, t, c, { phone: true })).join('')}</div></div>`;
     const s8 = `<div class="block">${head('15.8', 'Delivery box', 'A roll-end tuck-front mailer. Outside it is a Pop Yellow billboard on the doorstep; inside, the purple lid says hello before the snacks do.')}
@@ -659,7 +659,7 @@
       ${fig(tapeRoll(), 'Tape roll', 'Checkerboard edges make even a short strip look on-brand; the logo is never more than one repeat away.')}
       <figure class="art"><div class="hscroll" style="padding:0 0 10px"><div class="frame" style="width:calc(100% - 8px);min-width:760px">${tapeStrip()}</div></div><figcaption><b>Tape repeat</b>Compact logo, bolt, HANDLE WITH SWAG, star, ध्यान से! (handle with care). One repeat, tiled. Scrolls sideways on small screens.</figcaption></figure></div>`;
     const s11 = `<div class="block">${head('15.11', 'Merch rules')}<div class="split">${fig(rulesArt(), 'Placement map', 'Five print zones. Use one hero zone per side; small hits (A, C, E) can join any hero.')}
-      <div class="copy"><h4>Where the logo goes</h4><ul><li>Every piece carries the brand once, clearly: primary or compact lockup, coin monogram or puff face. Never repeat the full logo on the same side.</li><li>Back-neck print (C) on every garment: coin monogram + @gullypop.</li><li>Keep logos off seams, pockets and folds. Characters can cross a seam; the logo cannot.</li></ul>
+      <div class="copy"><h4>Where the logo goes</h4><ul><li>Every piece carries the brand once, clearly: primary or compact lockup, coin monogram or puff face. Never repeat the full logo on the same side.</li><li>Back-neck print (C) on every garment: coin monogram + @gullypop.in.</li><li>Keep logos off seams, pockets and folds. Characters can cross a seam; the logo cannot.</li></ul>
       <h4>Minimum sizes</h4><ul><li>Primary lockup: 30 mm wide in print, 45 mm in embroidery.</li><li>Compact lockup: 35 mm wide (print only).</li><li>Coin monogram: 12 mm print, 18 mm embroidery or woven.</li><li>Pixel type: keep one pixel at 0.6 mm or bigger; below that, switch to Silkscreen.</li></ul>
       <h4>Colourways</h4><ul><li>Core bodies: Gully Ink, Makhana Cream, Pop Yellow, Deep Purple, natural canvas.</li><li>Prints from the primary palette; one accent (pink, neon green or lime) per item, max.</li><li>Character drops take their flavour colours (Chillu = neon green + purple). Characters are never recoloured.</li><li>On yellow grounds the logo switches to a white GULLY.</li></ul></div></div></div>`;
     const css = '<style>@media (max-width:560px){#merch .mn{display:none}}</style>';

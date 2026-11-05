@@ -120,7 +120,7 @@
     s += call(60, 318, 'l', 400, 'TAGLINE BUBBLE', 'Flavour line in the mascot\'s voice');
     s += call(50, 400, 'l', 470, 'MAKHANA ILLUSTRATION', 'Seasoned per flavour');
     s += call(160, 95, 'r', 50, 'PRIMARY LOGO', 'Recoloured per flavour');
-    s += call(282, 84, 'r', 120, 'ORIGIN STAMP', 'Darbhanga · Bihar');
+    s += call(282, 84, 'r', 120, 'LOTUS STAMP', 'Phool makhana seal');
     s += call(250, 370, 'r', 300, 'MASCOT', 'Breaks into the name zone');
     s += call(230, 418, 'r', 470, 'MANDATORY ZONE', 'Net qty + veg mark (placeholders)');
     return GP.svg(860, 560, s, { label: 'Annotated front of the Classic Salted pack' });
@@ -176,12 +176,12 @@
     det += GP.puff(700, 170, 28, { outline: 3, patch: '#7A5230', seed: 41 }) + GP.puff(760, 196, 22, { outline: 3, patch: '#7A5230', seed: 43 });
     det += [['FISH', 'Plenty and good luck', 80], ['LOTUS', 'The flower, the phool', 410], ['MAKHANA LEAF + SEED', 'The giant pond leaf and the plain puff', 620]].map(([a, b, x]) => GP.t(a, x, 270, { f: 'pixel', s: 11, c: F }) + GP.t(b, x, 288, { f: 'body', s: 12, c: F })).join('');
     el.innerHTML = [
-      block(sub('9.1', 'GULLY POP Raw Makhana'), lede('Premium, unseasoned makhana sourced from Darbhanga, Bihar, for people who cook with it, season it themselves or eat it plain. The flavoured range shouts; this one speaks softly and still sounds like us.'),
-        `<div class="raw-views">${fig(GP.svg(320, 456, GP.pouch(GP.rawFront()), { label: 'Raw makhana pouch mockup' }), 'Front · mockup', 'Cream soft-touch with forest ink and one spot of lotus pink.', { frame: 'bare' })}${fig(GP.svg(320, 456, GP.rawBack(), { label: 'Raw makhana back panel' }), 'Back panel', 'Origin story, ingredient and nutrition placeholders, regulatory block.', { frame: 'flat' })}${fig(GP.svg(100, 456, GP.rawSide(), { label: 'Raw makhana side panel' }), 'Side', '"The original Bihar crunch."', { frame: 'flat', cls: 'pv-side' })}</div>`),
+      block(sub('9.1', 'GULLY POP Raw Makhana'), lede('Premium, unseasoned makhana for people who cook with it, season it themselves or eat it plain. The flavoured range shouts; this one speaks softly and still sounds like us.'),
+        `<div class="raw-views">${fig(GP.svg(320, 456, GP.pouch(GP.rawFront()), { label: 'Raw makhana pouch mockup' }), 'Front · mockup', 'Cream soft-touch with forest ink and one spot of lotus pink.', { frame: 'bare' })}${fig(GP.svg(320, 456, GP.rawBack(), { label: 'Raw makhana back panel' }), 'Back panel', 'Origin story, ingredient and nutrition placeholders, regulatory block.', { frame: 'flat' })}${fig(GP.svg(100, 456, GP.rawSide(), { label: 'Raw makhana side panel' }), 'Side', '"The original crunch."', { frame: 'flat', cls: 'pv-side' })}</div>`),
       block(sub('9.2', 'Family resemblance'), `<div class="split"><div class="grid g2 keep2">${fig(GP.svg(320, 456, GP.pouch(GP.rawFront()), { label: 'Raw makhana pack' }), 'No.00 Raw', '', { frame: 'bare' })}${fig(GP.svg(320, 456, GP.pouchFlavour(GP.F[0]), { label: 'Classic Salted pack' }), 'No.01 Classic Salted', '', { frame: 'bare' })}</div>
-        <div class="copy"><h4>Shared</h4><ul><li>Same pouch, seal band and grid.</li><li>Same logo, in the one-colour forest version.</li><li>Same number system: Raw is No.00, the source of the series.</li><li>Same pixel micro-type for labels and the origin line.</li></ul><h4>Different</h4><ul><li>No mascot, no burst, no checker: restraint is the premium signal.</li><li>Gloock serif for the product name, the only place it appears.</li><li>Mithila-inspired double-line border, fish and lotus drawn in single-colour line-work.</li><li>The makhana is shown plain, never golden, roasted or seasoned.</li></ul>
-        <h4>Lines</h4>${chips(['STRAIGHT FROM THE SOURCE.', 'THE ORIGINAL BIHAR CRUNCH.', 'FROM THE PONDS OF MITHILA.'])}</div></div>`),
-      block(sub('9.3', 'Illustration details'), lede('Drawn after Mithila painting conventions (double outlines, line hatching, fish and lotus) but simplified to a modern single-colour line. A respectful nod to the region rather than a copy of any painting.'), fig(GP.svg(900, 300, det, { label: 'Raw line illustration details: fish, lotus, makhana leaf and seeds' }), '', '')),
+        <div class="copy"><h4>Shared</h4><ul><li>Same pouch, seal band and grid.</li><li>Same logo, in the one-colour forest version.</li><li>Same number system: Raw is No.00, the source of the series.</li><li>Same pixel micro-type for labels.</li></ul><h4>Different</h4><ul><li>No mascot, no burst, no checker: restraint is the premium signal.</li><li>Gloock serif for the product name, the only place it appears.</li><li>Folk-art double-line border, fish and lotus drawn in single-colour line-work.</li><li>The makhana is shown plain, never golden, roasted or seasoned.</li></ul>
+        <h4>Lines</h4>${chips(['STRAIGHT FROM THE SOURCE.', 'THE ORIGINAL CRUNCH.', 'STRAIGHT FROM THE POND.'])}</div></div>`),
+      block(sub('9.3', 'Illustration details'), lede('Drawn after Indian folk-painting conventions (double outlines, line hatching, fish and lotus) but simplified to a modern single-colour line. A respectful nod to folk art rather than a copy of any painting.'), fig(GP.svg(900, 300, det, { label: 'Raw line illustration details: fish, lotus, makhana leaf and seeds' }), '', '')),
     ].join('');
   };
 
@@ -236,7 +236,7 @@
     s += GP.logoAt('primary', 110, 52, 170, { spark: false });
     s += GP.t('THE SNACK AISLE', 330, 108, { f: 'head', s: 60, c: C.yellow }) + GP.t('JUST GOT LOUD.', 330, 160, { f: 'head', s: 60, c: '#fff' });
     s += GP.put(GP.mascot('dhamaka', { expr: 'hype' }), 1010, 30, 0.55) + GP.put(GP.mascot('chillu', { expr: 'gg' }), 1150, 40, 0.5);
-    s += GP.pix('ROASTED MAKHANA - FOX NUTS - FROM DARBHANGA', 1290, 26, 1.6, INK, { a: 'end' });
+    s += GP.pix('ROASTED MAKHANA - FOX NUTS - POP KARO!', 1290, 26, 1.6, INK, { a: 'end' });
     const rows = [[['classic', 4], ['peri', 3]], [['cream', 3], ['cheese', 4]], [['mint', 4], ['raw', 3]]];
     const sc = 0.5, pw = 320 * sc, ph = 456 * sc;
     rows.forEach((row, r) => {
@@ -317,7 +317,7 @@
     s += GP.t('पॉप करो!', 418, 488, { f: 'desi', s: 50, c: C.purple, sc: '#fff', sw: 8, a: 'middle', r: -8 });
     s += `<rect x="0" y="${H - 120}" width="${W}" height="120" fill="${INK}"/>` + GP.checker(0, H - 132, W, 12, 6, C.yellow, INK);
     s += GP.t('PHOOL ATTITUDE.', 40, H - 34, { f: 'head', s: 104, c: C.yellow, tl: 640 });
-    s += GP.t('ROASTED MAKHANA FROM DARBHANGA, BIHAR', W - 40, H - 72, { f: 'pixel', s: 16, c: C.cream, a: 'end' }) + GP.t('5 FLAVOURS · NOW POPPING [DATE] · @GULLYPOP', W - 40, H - 40, { f: 'pixel', s: 16, c: C.green, a: 'end' });
+    s += GP.t('ROASTED MAKHANA · FOX NUTS', W - 40, H - 72, { f: 'pixel', s: 16, c: C.cream, a: 'end' }) + GP.t('5 FLAVOURS · NOW POPPING [DATE] · @GULLYPOP.IN', W - 40, H - 40, { f: 'pixel', s: 16, c: C.green, a: 'end' });
     return GP.svg(W, H, s, { label: 'Launch key visual: GULLY POP logo, all five characters and five pouches exploding out of a yellow and orange sunburst' });
   }
   GP.sections.launch = (el) => {
