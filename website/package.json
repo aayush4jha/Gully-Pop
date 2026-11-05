@@ -1,0 +1,15 @@
+{
+  "name": "gully-pop-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GULLY POP online store: zero-dependency Node.js server, storefront and admin.",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

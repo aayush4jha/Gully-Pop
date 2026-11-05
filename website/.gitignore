@@ -1,0 +1,10 @@
+# secrets
+.env
+
+# customer data written by the server
+data/orders/
+data/*.jsonl
+*.tmp
+
+node_modules/
+.DS_Store

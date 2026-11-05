@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>GULLY POP Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800;900&family=Bungee&family=Silkscreen:wght@400;700&display=swap">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script src="/js/admin.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">GULLY POP <span class="brand-tag">ADMIN</span></div>
+    <div class="top-actions" id="top-actions" hidden>
+      <button type="button" class="btn btn--small" id="refresh-btn">Refresh</button>
+      <button type="button" class="btn btn--small btn--ghost" id="lock-btn">Lock</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card lock" id="lock-screen" hidden>
+      <h1 class="lock-title">Back office</h1>
+      <p class="muted">Enter the admin token (the <code>ADMIN_TOKEN</code> set on the server). It's kept only for this browser tab.</p>
+      <form id="lock-form" autocomplete="off">
+        <label class="label" for="token-input">Admin token</label>
+        <div class="lock-row">
+          <input class="input" id="token-input" type="password" required spellcheck="false" autocapitalize="off">
+          <button class="btn" type="submit" id="unlock-btn">Unlock</button>
+        </div>
+        <p class="form-msg" id="lock-msg" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="app" hidden>
+      <div class="stats" id="stats" aria-live="polite"></div>
+      <div class="status-chips" id="status-chips"></div>
+
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" role="tab" class="tab is-active" data-tab="orders" aria-selected="true">Orders</button>
+        <button type="button" role="tab" class="tab" data-tab="subscribers" aria-selected="false">Subscribers</button>
+        <button type="button" role="tab" class="tab" data-tab="messages" aria-selected="false">Messages</button>
+      </nav>
+
+      <div class="panel" id="panel-orders" role="tabpanel">
+        <form class="toolbar" id="filter-form">
+          <label class="sr-only" for="status-filter">Status</label>
+          <select class="input input--select" id="status-filter">
+            <option value="">All statuses</option>
+          </select>
+          <label class="sr-only" for="search-input">Search</label>
+          <input class="input input--grow" id="search-input" type="search" placeholder="Search order ID, name, phone, email">
+          <button class="btn btn--small" type="submit">Search</button>
+          <button class="btn btn--small btn--yellow" type="button" id="csv-btn">Export CSV</button>
+        </form>
+        <div class="table-wrap">
+          <table class="table table--orders">
+            <thead>
+              <tr>
+                <th>Order</th><th>Date</th><th>Customer</th><th>Phone</th><th>Items</th><th class="num">Total</th><th>Payment</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+          <p class="empty" id="orders-empty" hidden>No orders match.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-subscribers" role="tabpanel" hidden>
+        <div class="toolbar">
+          <span class="count" id="subs-count"></span>
+          <button class="btn btn--small" type="button" id="copy-emails-btn">Copy all emails</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Email</th><th>Signed up</th><th>Source</th></tr></thead>
+            <tbody id="subs-body"></tbody>
+          </table>
+          <p class="empty" id="subs-empty" hidden>No subscribers yet.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-messages" role="tabpanel" hidden>
+        <div class="messages" id="messages-list"></div>
+        <p class="empty" id="messages-empty" hidden>No messages yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="backdrop" id="backdrop" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head">
+      <h2 class="drawer-title" id="drawer-title"></h2>
+      <button type="button" class="btn btn--small btn--ghost" id="drawer-close" aria-label="Close">Close</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

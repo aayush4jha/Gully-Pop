@@ -1,0 +1,173 @@
+{
+  "_note": "SAMPLE prices, MRPs and weights. Replace every price, mrp and [XX] g before launch. Ingredients, nutrition, allergens and shelf life must come from the manufacturer.",
+  "products": [
+    {
+      "id": "classic",
+      "slug": "classic-salted",
+      "type": "flavoured",
+      "flavourId": "classic",
+      "mascot": "makku",
+      "name": "Classic Salted",
+      "tagline": "THE OG CRUNCH.",
+      "short": "Roasted makhana with a pinch of salt. The one that started it all.",
+      "description": "Makhana from Darbhanga, Bihar, roasted till it crunches and finished with a pinch of salt. Simple, timeless and seriously hard to stop eating. Makku would like you to know he was here first.",
+      "notes": ["Lightly salted", "Roasted makhana", "Snack straight from the pack"],
+      "ingredients": "[Ingredient list to be supplied by manufacturer]",
+      "allergens": "[Allergen information to be supplied]",
+      "shelfLife": "[Best before to be supplied]",
+      "nutrition": null,
+      "badge": "THE OG",
+      "inStock": true,
+      "variants": [
+        { "id": "single", "label": "1 pack", "packs": 1, "weight": "[XX] g", "price": 99, "mrp": 99 },
+        { "id": "three", "label": "3 packs", "packs": 3, "weight": "3 x [XX] g", "price": 279, "mrp": 297 },
+        { "id": "six", "label": "6 packs", "packs": 6, "weight": "6 x [XX] g", "price": 529, "mrp": 594 }
+      ]
+    },
+    {
+      "id": "peri",
+      "slug": "peri-peri",
+      "type": "flavoured",
+      "flavourId": "peri",
+      "mascot": "tadka",
+      "name": "Peri Peri",
+      "tagline": "HEAT ON. BORING OFF.",
+      "short": "Smoky, tangy peri peri on roasted makhana. Loud on purpose.",
+      "description": "Roasted Darbhanga makhana tossed in a smoky, tangy peri peri seasoning. It brings the heat and then asks for more. Tadka's favourite, obviously.",
+      "notes": ["Smoky & tangy", "Spicy", "Roasted makhana"],
+      "ingredients": "[Ingredient list to be supplied by manufacturer]",
+      "allergens": "[Allergen information to be supplied]",
+      "shelfLife": "[Best before to be supplied]",
+      "nutrition": null,
+      "badge": "SPICY",
+      "inStock": true,
+      "variants": [
+        { "id": "single", "label": "1 pack", "packs": 1, "weight": "[XX] g", "price": 99, "mrp": 99 },
+        { "id": "three", "label": "3 packs", "packs": 3, "weight": "3 x [XX] g", "price": 279, "mrp": 297 },
+        { "id": "six", "label": "6 packs", "packs": 6, "weight": "6 x [XX] g", "price": 529, "mrp": 594 }
+      ]
+    },
+    {
+      "id": "cream",
+      "slug": "cream-and-onion",
+      "type": "flavoured",
+      "flavourId": "cream",
+      "mascot": "chillu",
+      "name": "Cream & Onion",
+      "tagline": "COOL CRUNCH CLUB.",
+      "short": "Smooth cream & onion with a herby finish. Relaxed, never bland.",
+      "description": "Roasted makhana in a smooth cream & onion seasoning with a herby finish. The snack for long gaming nights and longer group chats. Chillu approves (eventually).",
+      "notes": ["Creamy", "Herby", "Roasted makhana"],
+      "ingredients": "[Ingredient list to be supplied by manufacturer]",
+      "allergens": "[Allergen information to be supplied]",
+      "shelfLife": "[Best before to be supplied]",
+      "nutrition": null,
+      "badge": "CHILL",
+      "inStock": true,
+      "variants": [
+        { "id": "single", "label": "1 pack", "packs": 1, "weight": "[XX] g", "price": 99, "mrp": 99 },
+        { "id": "three", "label": "3 packs", "packs": 3, "weight": "3 x [XX] g", "price": 279, "mrp": 297 },
+        { "id": "six", "label": "6 packs", "packs": 6, "weight": "6 x [XX] g", "price": 529, "mrp": 594 }
+      ]
+    },
+    {
+      "id": "cheese",
+      "slug": "cheese-blast",
+      "type": "flavoured",
+      "flavourId": "cheese",
+      "mascot": "dhamaka",
+      "name": "Cheese Blast",
+      "tagline": "CHEESE. PLEASE.",
+      "short": "A big, golden cheese seasoning on roasted makhana. Volume up.",
+      "description": "Roasted makhana coated in a big, golden cheese seasoning. Every handful is a party and Dhamaka is the DJ. Volume badhao!",
+      "notes": ["Cheesy", "Bold", "Roasted makhana"],
+      "ingredients": "[Ingredient list to be supplied by manufacturer]",
+      "allergens": "[Allergen information to be supplied]",
+      "shelfLife": "[Best before to be supplied]",
+      "nutrition": null,
+      "badge": "LOUD",
+      "inStock": true,
+      "variants": [
+        { "id": "single", "label": "1 pack", "packs": 1, "weight": "[XX] g", "price": 99, "mrp": 99 },
+        { "id": "three", "label": "3 packs", "packs": 3, "weight": "3 x [XX] g", "price": 279, "mrp": 297 },
+        { "id": "six", "label": "6 packs", "packs": 6, "weight": "6 x [XX] g", "price": 529, "mrp": 594 }
+      ]
+    },
+    {
+      "id": "mint",
+      "slug": "mint-masala",
+      "type": "flavoured",
+      "flavourId": "mint",
+      "mascot": "jugaad",
+      "name": "Mint Masala",
+      "tagline": "DESI WITH A TWIST.",
+      "short": "Pudina and chaat masala on roasted makhana. Tangy, fresh, street-smart.",
+      "description": "Roasted makhana with a pudina-and-chaat-masala kick, like the best thing at the corner chaat stall. Tangy, fresh and a little bit jugaadu.",
+      "notes": ["Minty", "Tangy", "Roasted makhana"],
+      "ingredients": "[Ingredient list to be supplied by manufacturer]",
+      "allergens": "[Allergen information to be supplied]",
+      "shelfLife": "[Best before to be supplied]",
+      "nutrition": null,
+      "badge": "DESI",
+      "inStock": true,
+      "variants": [
+        { "id": "single", "label": "1 pack", "packs": 1, "weight": "[XX] g", "price": 99, "mrp": 99 },
+        { "id": "three", "label": "3 packs", "packs": 3, "weight": "3 x [XX] g", "price": 279, "mrp": 297 },
+        { "id": "six", "label": "6 packs", "packs": 6, "weight": "6 x [XX] g", "price": 529, "mrp": 594 }
+      ]
+    },
+    {
+      "id": "raw",
+      "slug": "raw-makhana",
+      "type": "raw",
+      "flavourId": "raw",
+      "mascot": null,
+      "name": "Raw Makhana",
+      "tagline": "STRAIGHT FROM THE SOURCE.",
+      "short": "Unseasoned makhana from Darbhanga, Bihar. Cook it, season it, or eat it plain.",
+      "description": "Plain, unseasoned makhana sourced from Darbhanga, Bihar. Nothing on it, so it goes wherever you take it: roast it with ghee and masala, toss it in kheer, add it to curries or season it your own way.",
+      "notes": ["Unseasoned", "From Darbhanga, Bihar", "For your own recipes"],
+      "ingredients": "[Makhana (fox nuts) — to be confirmed by manufacturer]",
+      "allergens": "[Allergen information to be supplied]",
+      "shelfLife": "[Best before to be supplied]",
+      "nutrition": null,
+      "badge": "No.00",
+      "inStock": true,
+      "variants": [
+        { "id": "regular", "label": "Regular", "packs": 1, "weight": "[XX] g", "price": 199, "mrp": 199 },
+        { "id": "family", "label": "Family", "packs": 1, "weight": "[XX] g", "price": 379, "mrp": 398 }
+      ]
+    },
+    {
+      "id": "gang-box",
+      "slug": "gully-gang-box",
+      "type": "combo",
+      "flavourId": null,
+      "mascot": null,
+      "name": "The Gully Gang Box",
+      "tagline": "ALL FIVE. ONE BOX.",
+      "short": "One pack of every flavour. Meet the whole gang.",
+      "description": "Classic Salted, Peri Peri, Cream & Onion, Cheese Blast and Mint Masala in one box. The fastest way to find your flavour, or to start an argument about which one is best.",
+      "contents": ["classic", "peri", "cream", "cheese", "mint"],
+      "notes": ["5 flavours", "1 pack each", "Great for gifting"],
+      "ingredients": "See each flavour",
+      "allergens": "See each flavour",
+      "shelfLife": "See each pack",
+      "nutrition": null,
+      "badge": "COMBO",
+      "inStock": true,
+      "variants": [
+        { "id": "box", "label": "5 packs, one of each", "packs": 5, "weight": "5 x [XX] g", "price": 449, "mrp": 495 }
+      ]
+    }
+  ],
+  "buildBox": {
+    "id": "build-box",
+    "name": "Build Your Box",
+    "eligible": ["classic", "peri", "cream", "cheese", "mint"],
+    "sizes": [
+      { "size": 5, "pricePerPack": 90 },
+      { "size": 10, "pricePerPack": 85 }
+    ]
+  }
+}

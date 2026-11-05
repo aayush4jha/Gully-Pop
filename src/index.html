@@ -1,0 +1,311 @@
+<title>GULLY POP Brand Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Bungee&family=Gloock&family=Sedgwick+Ave+Display&family=Silkscreen:wght@400;700&family=Yatra+One&display=swap">
+<style>
+/* Layout: a long-scroll agency brand book. Paper ground, full-bleed colour bands open each chapter,
+   artwork sits in ink-bordered "prints" with a hard offset shadow. One committed look (no dark variant). */
+:root {
+  color-scheme: light;
+  --paper: #F6EFE2; --ink: #15111A; --cream: #FFF3DA; --yellow: #FFE81A; --orange: #FF5A1F;
+  --purple: #4A1FB8; --pink: #FF3E8F; --green: #37F483; --lime: #C9FF2E; --forest: #21503A; --bottle: #0C4A2F;
+  --muted: #5E5563; --line: rgba(21, 17, 26, .16);
+  --f-sign: 'Bungee', 'Arial Black', sans-serif;
+  --f-head: 'Archivo', 'Arial Narrow', sans-serif;
+  --f-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --f-pixel: 'Silkscreen', 'Courier New', monospace;
+  --f-tag: 'Sedgwick Ave Display', 'Marker Felt', cursive;
+  --f-desi: 'Yatra One', 'Kohinoor Devanagari', serif;
+  --f-reserve: 'Gloock', Georgia, serif;
+  --gut: max(16px, env(safe-area-inset-left, 0px));
+  --gut-r: max(16px, env(safe-area-inset-right, 0px));
+  --maxw: 1320px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--ink); }
+svg { display: block; width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+/* ---------- nav ---------- */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--ink); color: var(--cream); border-bottom: 3px solid var(--yellow); }
+.nav-in { max-width: var(--maxw); margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut-r); padding-block: 0; display: flex; align-items: center; gap: 18px; height: 48px; }
+.nav-brand { font-family: var(--f-sign); font-size: 15px; color: var(--yellow); white-space: nowrap; text-decoration: none; }
+.nav-links { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a { font-family: var(--f-pixel); font-size: 11px; text-decoration: none; padding: 5px 8px; white-space: nowrap; color: var(--cream); border: 1px solid transparent; }
+.nav-links a:hover, .nav-links a.on { background: var(--yellow); color: var(--ink); }
+
+/* ---------- generic wrappers ---------- */
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut-r); }
+.ch-body { max-width: var(--maxw); margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut-r); padding-block: clamp(32px, 5vw, 72px); display: flex; flex-direction: column; gap: clamp(40px, 6vw, 80px); }
+.block { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+/* chapter opener band */
+.ch-head { background: var(--bg, var(--yellow)); color: var(--fg, var(--ink)); position: relative; overflow: hidden; border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); }
+.ch-head-in { max-width: var(--maxw); margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut-r); padding-block: clamp(28px, 5vw, 60px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; position: relative; z-index: 1; }
+.ch-no { font-family: var(--f-pixel); font-size: 13px; letter-spacing: 1px; display: flex; gap: 10px; align-items: center; }
+.ch-no b { background: var(--fg, var(--ink)); color: var(--bg, var(--yellow)); padding: 2px 8px; font-weight: 700; }
+.ch-title { font-family: var(--f-sign); font-size: clamp(38px, 8.4vw, 116px); line-height: .92; margin: 10px 0 12px; text-wrap: balance; letter-spacing: -1px; }
+.ch-kick { font-family: var(--f-head); font-stretch: 75%; font-weight: 700; font-size: clamp(17px, 2vw, 22px); max-width: 52ch; text-wrap: balance; line-height: 1.3; }
+.ch-art { width: clamp(90px, 16vw, 200px); }
+.ch-head .ht { position: absolute; inset: 0; opacity: .14; pointer-events: none; background-image: radial-gradient(currentColor 1.4px, transparent 1.6px); background-size: 10px 10px; -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000); mask-image: linear-gradient(90deg, transparent 35%, #000); }
+
+/* sub-headings */
+.sub { font-family: var(--f-head); font-stretch: 62%; font-weight: 900; font-size: clamp(30px, 4vw, 48px); line-height: 1; text-transform: uppercase; margin: 0; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; text-wrap: balance; }
+.sub .k { font-family: var(--f-pixel); font-size: 12px; font-weight: 700; background: var(--ink); color: var(--yellow); padding: 3px 7px; letter-spacing: 1px; transform: translateY(-6px); }
+.lede { font-size: clamp(16px, 1.5vw, 18px); max-width: 66ch; margin: 0; color: var(--ink); }
+.muted { color: var(--muted); }
+.label { font-family: var(--f-pixel); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+p { margin: 0; }
+
+/* grids */
+.grid { display: grid; gap: clamp(12px, 2vw, 24px); grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); align-items: start; }
+.g2 { --cols: 2; } .g3 { --cols: 3; } .g4 { --cols: 4; } .g5 { --cols: 5; } .g6 { --cols: 6; }
+@media (max-width: 900px) { .g3, .g4 { --cols: 2; } .g5, .g6 { --cols: 3; } }
+@media (max-width: 560px) { .g2, .g3, .g4 { --cols: 1; } .g5, .g6 { --cols: 2; } .grid.keep2 { --cols: 2; } }
+.span2 { grid-column: span 2; }
+@media (max-width: 560px) { .span2 { grid-column: auto; } }
+
+/* artwork "prints" */
+.art { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.frame { border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: #fff; overflow: hidden; position: relative; }
+.frame.flat { box-shadow: none; }
+.frame.bare { border: 0; box-shadow: none; background: transparent; }
+.art figcaption { font-size: 14px; line-height: 1.45; color: var(--muted); max-width: 60ch; }
+.art figcaption b { display: block; color: var(--ink); font-family: var(--f-head); font-stretch: 75%; font-weight: 800; font-size: 17px; text-transform: uppercase; letter-spacing: .2px; }
+.art figcaption .label { color: var(--ink); }
+
+/* horizontal scroller (storyboards, rails) */
+.hscroll { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x proximity; }
+.hscroll > * { flex: 0 0 auto; scroll-snap-align: start; }
+
+/* phone frame for 9:16 work */
+.phone { border: 3px solid var(--ink); border-radius: 22px; padding: 6px; background: var(--ink); box-shadow: 6px 6px 0 rgba(21,17,26,.35); }
+.phone > svg { border-radius: 16px; }
+
+/* text blocks */
+.copy { display: grid; gap: 14px; }
+.copy h4 { font-family: var(--f-head); font-stretch: 75%; font-weight: 800; font-size: 18px; margin: 0; text-transform: uppercase; }
+.copy ul { margin: 0; padding-left: 18px; }
+.copy li + li { margin-top: 4px; }
+.spec { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; font-size: 14px; margin: 0; }
+.spec dt { font-family: var(--f-pixel); font-size: 11px; letter-spacing: .5px; padding-top: 3px; }
+.spec dd { margin: 0; }
+.chip { display: inline-block; font-family: var(--f-pixel); font-size: 11px; padding: 3px 8px; border: 2px solid var(--ink); background: var(--cream); white-space: nowrap; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.pull { font-family: var(--f-head); font-stretch: 62%; font-weight: 900; font-size: clamp(34px, 5.4vw, 72px); line-height: .95; text-transform: uppercase; margin: 0; text-wrap: balance; }
+.callout { border: 2.5px solid var(--ink); background: var(--cream); padding: 18px 20px; display: grid; gap: 8px; }
+.split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: start; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.tbl-wrap { overflow-x: auto; border: 2.5px solid var(--ink); background: #fff; }
+table.tbl { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 640px; }
+.tbl th, .tbl td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-family: var(--f-pixel); font-size: 11px; font-weight: 700; background: var(--ink); color: var(--cream); letter-spacing: .5px; }
+
+/* tabs (flavour switcher) */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button { font-family: var(--f-pixel); font-size: 12px; padding: 8px 12px; border: 2.5px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--yellow); }
+.tabs button:hover { background: var(--yellow); color: var(--ink); }
+
+/* cover */
+.cover { background: var(--yellow); border-bottom: 3px solid var(--ink); position: relative; overflow: hidden; }
+.cover-ht { position: absolute; inset: 0; background-image: radial-gradient(var(--ink) 1.3px, transparent 1.5px); background-size: 12px 12px; opacity: .1; -webkit-mask-image: linear-gradient(120deg, #000, transparent 60%); mask-image: linear-gradient(120deg, #000, transparent 60%); }
+.cover-in { position: relative; max-width: var(--maxw); margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut-r); padding-block: clamp(28px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(16px, 3vw, 48px); align-items: center; }
+.cover-copy { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.cover-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+.cover-meta span { background: var(--ink); color: var(--yellow); padding: 3px 8px; }
+.cover-logo { max-width: 520px; }
+@media (max-width: 860px) { .cover-in { grid-template-columns: minmax(0, 1fr); } }
+
+/* concept */
+.pillar { border: 2.5px solid var(--ink); background: var(--c); padding: 18px; display: grid; gap: 8px; align-content: start; box-shadow: 6px 6px 0 var(--ink); min-height: 100%; }
+.pillar h4, .persona h4 { font-family: var(--f-head); font-stretch: 62%; font-weight: 900; font-size: 30px; line-height: 1; margin: 0; }
+.persona { border-top: 5px solid var(--ink); padding-top: 12px; display: grid; gap: 8px; align-content: start; }
+.persona .spec { font-size: 13px; }
+
+/* colour */
+.sw { border: 2.5px solid var(--ink); background: #fff; display: flex; flex-direction: column; }
+.sw-chip { background: var(--c); color: var(--t); aspect-ratio: 1 / .8; padding: 12px; display: flex; align-items: flex-end; border-bottom: 2.5px solid var(--ink); }
+.sw-chip span { font-family: var(--f-head); font-stretch: 62%; font-weight: 900; font-size: 26px; line-height: .95; }
+.sw-meta { padding: 10px 12px 14px; display: grid; gap: 4px; font-size: 13px; }
+.sw-meta code { font-family: var(--f-pixel); font-size: 11px; }
+.ratio { display: flex; height: 120px; border: 2.5px solid var(--ink); }
+.ratio > div { display: flex; flex-direction: column; justify-content: space-between; padding: 8px; min-width: 0; overflow: hidden; border-right: 2px solid var(--ink); }
+.ratio > div:last-child { border-right: 0; }
+@media (max-width: 560px) { .ratio .rn { display: none; } }
+.flv { display: grid; gap: 6px; font-size: 13px; align-content: start; }
+.flv b { font-family: var(--f-head); font-stretch: 75%; font-size: 15px; }
+.flv code { font-family: var(--f-pixel); font-size: 10px; color: var(--muted); }
+.flv-chips { display: flex; gap: 4px; }
+.flv-chips span { width: 26px; height: 26px; border: 2px solid var(--ink); }
+.cpair { display: inline-block; padding: 4px 10px; font-family: var(--f-head); font-stretch: 62%; font-weight: 900; font-size: 20px; border: 1px solid var(--line); }
+.no { color: #B3150E; font-weight: 700; }
+
+/* type */
+.type-roles { display: grid; border-top: 2.5px solid var(--ink); }
+.type-role { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; padding-block: 22px; border-bottom: 1px solid var(--line); align-items: center; }
+.tr-meta { display: grid; gap: 4px; font-size: 14px; }
+.tr-meta b { font-size: 18px; }
+.tr-sample { line-height: 1.05; overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 760px) { .type-role { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+
+/* gang */
+.gang-list { display: grid; gap: clamp(28px, 4vw, 48px); }
+.gang-card { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: start; padding-top: 24px; border-top: 5px solid var(--c); }
+.gc-copy { display: grid; gap: 10px; min-width: 0; }
+.gc-name { font-family: var(--f-sign); font-size: clamp(40px, 5vw, 64px); line-height: .9; margin: 0; }
+.gc-role { font-family: var(--f-head); font-stretch: 75%; font-weight: 800; font-size: 20px; text-transform: uppercase; }
+.gc-line { margin: 4px 0; font-family: var(--f-head); font-stretch: 62%; font-weight: 900; font-size: clamp(26px, 3vw, 36px); line-height: 1; text-transform: uppercase; display: grid; gap: 4px; }
+.gc-line span { font-family: var(--f-body); font-stretch: 100%; font-weight: 500; font-size: 14px; text-transform: none; color: var(--muted); }
+.gc-ex { margin-top: 6px; max-width: 520px; }
+.dot { display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--ink); vertical-align: -1px; margin-right: 5px; }
+@media (max-width: 760px) { .gang-card { grid-template-columns: minmax(0, 1fr); } .gc-hero { max-width: 380px; } }
+.gif { position: relative; aspect-ratio: 240 / 300; }
+.gif svg { position: absolute; inset: 0; }
+.gif .gf1, .gif .gf2 { opacity: 0; }
+@keyframes gifcycle { 0%, 33.32% { opacity: 1; } 33.33%, 100% { opacity: 0; } }
+.gif svg { animation: gifcycle 1.5s infinite; }
+.gif .gf1 { animation-delay: .5s; } .gif .gf2 { animation-delay: 1s; }
+@media (prefers-reduced-motion: reduce) { .gif .gf0 { opacity: 1; } }
+
+/* packs + raw */
+.pack-panel { display: grid; gap: 20px; border: 2.5px solid var(--ink); background: #fff; padding: clamp(14px, 2.5vw, 28px); }
+.pack-views, .raw-views { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .32fr); gap: clamp(12px, 2vw, 28px); align-items: start; }
+@media (max-width: 640px) { .pack-views, .raw-views { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pv-side { max-width: 120px; } }
+.pack-spec { font-size: 14px; }
+.range-row .frame { background: transparent; }
+
+/* sign-off */
+.signoff { border: 3px solid var(--ink); background: var(--ink); color: var(--cream); padding: clamp(24px, 5vw, 64px); display: grid; gap: 14px; }
+.signoff .label { color: var(--green); }
+.signoff .lede { color: var(--cream); }
+.signoff-line { font-family: var(--f-sign); font-size: clamp(44px, 9vw, 128px); line-height: .9; color: var(--yellow); }
+.signoff-line span { color: var(--cream); }
+
+/* footer */
+.foot { background: var(--ink); color: var(--cream); }
+.foot .wrap { padding-block: 40px; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; font-size: 14px; }
+.foot .label { color: var(--yellow); }
+</style>
+
+<nav class="nav" aria-label="Chapters">
+  <div class="nav-in">
+    <a class="nav-brand" href="#top">GULLY POP</a>
+    <div class="nav-links" id="navlinks"></div>
+  </div>
+</nav>
+
+<main id="top">
+  <section id="cover" data-sec="cover"></section>
+  <section class="ch" id="concept" data-sec="concept" data-no="01" data-title="Brand Concept" data-bg="#FFE81A" data-fg="#15111A"></section>
+  <section class="ch" id="logo-lab" data-sec="logoLab" data-no="02" data-title="Logo Exploration" data-bg="#15111A" data-fg="#FFF3DA"></section>
+  <section class="ch" id="logo-system" data-sec="logoSystem" data-no="03" data-title="Final Logo System" data-bg="#FF5A1F" data-fg="#15111A"></section>
+  <section class="ch" id="colour" data-sec="colour" data-no="04" data-title="Colour Palette" data-bg="#4A1FB8" data-fg="#FFF3DA"></section>
+  <section class="ch" id="type" data-sec="type" data-no="05" data-title="Typography" data-bg="#FFF3DA" data-fg="#15111A"></section>
+  <section class="ch" id="graphics" data-sec="graphics" data-no="06" data-title="Graphic Language" data-bg="#FF3E8F" data-fg="#15111A"></section>
+  <section class="ch" id="gang" data-sec="gang" data-no="07" data-title="The Gully Gang" data-bg="#37F483" data-fg="#15111A"></section>
+  <section class="ch" id="packs" data-sec="packs" data-no="08" data-title="Five Flavours" data-bg="#15111A" data-fg="#FFE81A"></section>
+  <section class="ch" id="raw" data-sec="raw" data-no="09" data-title="Raw Makhana" data-bg="#21503A" data-fg="#F5EDDC"></section>
+  <section class="ch" id="collection" data-sec="collection" data-no="10" data-title="Product Collection" data-bg="#FFE81A" data-fg="#15111A"></section>
+  <section class="ch" id="instagram" data-sec="instagram" data-no="11" data-title="Instagram Identity" data-bg="#FF3E8F" data-fg="#15111A"></section>
+  <section class="ch" id="campaign" data-sec="campaign" data-no="12" data-title="Launch Campaign" data-bg="#FF5A1F" data-fg="#15111A"></section>
+  <section class="ch" id="reels" data-sec="reels" data-no="13" data-title="Reels Direction" data-bg="#15111A" data-fg="#37F483"></section>
+  <section class="ch" id="posters" data-sec="posters" data-no="14" data-title="Poster Collection" data-bg="#FFE81A" data-fg="#15111A"></section>
+  <section class="ch" id="merch" data-sec="merch" data-no="15" data-title="Merch &amp; Extensions" data-bg="#4A1FB8" data-fg="#FFE81A"></section>
+  <section class="ch" id="launch" data-sec="launch" data-no="16" data-title="Launch Visual" data-bg="#FF5A1F" data-fg="#15111A"></section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><span class="label">GULLY POP</span> &nbsp;Brand Book v1.0 &middot; November 2026 &middot; Darbhanga, Bihar</div>
+    <div class="muted" style="color:#bdb3c2">Regulatory text on packs is placeholder only. Fill in supplied, verified details before print.</div>
+  </div>
+</footer>
+
+<script src="js/core.js"></script>
+<script src="js/mascots.js"></script>
+<script src="js/logos.js"></script>
+<script src="js/packs.js"></script>
+<script src="js/brand.js"></script>
+<script src="js/range.js"></script>
+<script src="js/instagram.js"></script>
+<script src="js/campaign.js"></script>
+<script src="js/reels.js"></script>
+<script src="js/posters.js"></script>
+<script src="js/merch.js"></script>
+<script>
+(function () {
+  const GP = window.GP;
+  document.body.insertAdjacentHTML('afterbegin', GP.defs());
+  const nav = document.getElementById('navlinks');
+  let only = null;
+  try { only = new URLSearchParams(location.search).get('only'); } catch (e) {}
+  const queue = [];
+  const fill = ({ key, target }) => {
+    try {
+      if (GP.sections[key]) GP.sections[key](target);
+    } catch (e) {
+      console.error('section ' + key, e);
+      target.insertAdjacentHTML('beforeend', `<p class="muted">This chapter failed to render: ${GP.esc(e.message)}</p>`);
+    }
+    target.removeAttribute('aria-busy');
+  };
+  document.querySelectorAll('section[data-sec]').forEach((sec) => {
+    const key = sec.dataset.sec;
+    if (only && !only.split(',').includes(key)) { sec.remove(); return; }
+    if (sec.classList.contains('ch')) {
+      const { no, title, bg, fg } = sec.dataset;
+      const kick = (GP.KICKERS && GP.KICKERS[key]) || '';
+      const art = (GP.CH_ART && GP.CH_ART[key]) ? `<div class="ch-art">${GP.CH_ART[key]()}</div>` : '';
+      sec.innerHTML = `<header class="ch-head" style="--bg:${bg};--fg:${fg}"><div class="ht"></div><div class="ch-head-in"><div><div class="ch-no"><b>CH.${no}</b><span>/ 16</span></div><h2 class="ch-title">${title}</h2>${kick ? `<p class="ch-kick">${kick}</p>` : ''}</div>${art}</div></header><div class="ch-body"></div>`;
+      nav.insertAdjacentHTML('beforeend', `<a href="#${sec.id}">${no} ${title.replace('&amp;', '&')}</a>`);
+    }
+    const target = sec.querySelector('.ch-body') || sec;
+    target.setAttribute('aria-busy', 'true');
+    queue.push({ key, target });
+  });
+  // The book is ~120k SVG nodes: draw the opening chapters now and the rest in short slices after first paint.
+  const flush = () => { while (queue.length) fill(queue.shift()); };
+  queue.splice(0, 2).forEach(fill);
+  if (only || location.hash.length > 1) {
+    flush();
+    const t = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (t) {
+      const go = () => t.scrollIntoView({ behavior: 'instant', block: 'start' });
+      requestAnimationFrame(go);
+      // web fonts reflow the whole book; land on the chapter again once they are in
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(go));
+      window.addEventListener('load', () => requestAnimationFrame(go), { once: true });
+    }
+  }
+  const pump = () => {
+    const t0 = performance.now();
+    while (queue.length && performance.now() - t0 < 40) fill(queue.shift());
+    if (queue.length) setTimeout(pump, 16);
+  };
+  setTimeout(pump, 30);
+  nav.addEventListener('click', flush, true);
+  window.addEventListener('hashchange', flush);
+  // highlight current chapter in nav
+  const links = [...nav.querySelectorAll('a')];
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((ents) => {
+      ents.forEach((en) => {
+        if (en.isIntersecting) {
+          links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+          const on = links.find((a) => a.classList.contains('on'));
+          if (on) nav.scrollTo({ left: on.offsetLeft - 40, behavior: 'smooth' });
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('section.ch').forEach((s) => io.observe(s));
+  }
+})();
+</script>

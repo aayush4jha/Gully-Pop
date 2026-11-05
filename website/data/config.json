@@ -1,0 +1,29 @@
+{
+  "_note": "SAMPLE store settings. Review every value before launch. Set demo to false to remove the preview banner and the simulated payment option.",
+  "storeName": "GULLY POP",
+  "demo": true,
+  "currency": "INR",
+  "freeShippingThreshold": 499,
+  "shippingFee": 49,
+  "cod": { "enabled": true, "fee": 30, "maxOrderTotal": 2000 },
+  "coupons": {
+    "POPKARO10": { "type": "percent", "value": 10, "minSubtotal": 299, "label": "10% off orders above ₹299" },
+    "GULLY50": { "type": "flat", "value": 50, "minSubtotal": 499, "label": "₹50 off orders above ₹499" }
+  },
+  "maxQtyPerLine": 20,
+  "blockedPincodePrefixes": [],
+  "dispatchDays": "[1–2 business days]",
+  "deliveryDays": "[3–7 business days]",
+  "contact": {
+    "email": "[hello@yourdomain.in]",
+    "phone": "[+91 XXXXX XXXXX]",
+    "whatsapp": "",
+    "instagram": "@gullypop",
+    "address": "[Registered business address], Darbhanga, Bihar"
+  },
+  "legal": {
+    "companyName": "[Company legal name]",
+    "fssai": "[FSSAI licence no.]",
+    "gstin": "[GSTIN]"
+  }
+}

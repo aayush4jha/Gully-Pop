@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "commonjs",
+  "main": "api.test.js",
+  "description": "Lets `node --test test/` work on Node 21+, where the argument is treated as a module path rather than a directory to scan."
+}
