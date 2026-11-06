@@ -42,6 +42,14 @@ Setup, before 5 pm
 - [ ] Post 6 story slides with the highlight covers `11/005`–`010` and save each as a highlight, in this order: Pop Club, Merch, Drops, Origin, The Gang, Flavours (the newest sits on the left, so Flavours ends up first)
 - [ ] 6:30 pm: AirDrop the nine files from `Instagram/Grid Day - Thu 5 Nov` to your phone and keep this file open for the captions
 
+### Hype stories (before 7 pm)
+
+Files in `Instagram/Hype Stories - Thu 5 Nov`. They tease without revealing anything: silhouettes only, no flavours, no packs.
+- [ ] 4:00 pm · Story 1 "Kuch toh pop hone wala hai" + question sticker: "Kya pop hone wala hai? 👀"
+- [ ] 5:30 pm · Story 2 "Who are they?" + question sticker: "Tag your guess 👇"
+- [ ] 6:30 pm · Story 3 "1% left" + countdown sticker "GULLY POP · DROP" ending today 7:00 pm (people can tap Remind me and share your countdown)
+- [ ] 4:00 pm · Send all three files to friends and creators with: "Post this on your story at 6:45 pm and tag @gullypop.in 👀 Kuch toh pop hone wala hai." Reshare every story that tags you.
+
 ### Grid posts (7:00–8:15 pm)
 
 Nine teaser posts made for launch, in the `Instagram/Grid Day - Thu 5 Nov` folder. They reveal nothing that's planned for later: no packs, no flavour names, and only Makku in full (the other four are silhouettes until Saturday's reveal). Yellow and black alternate, so the finished grid reads as a checkerboard:
